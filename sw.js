@@ -1,7 +1,7 @@
 // オフライン用：アプリのファイルを端末に保存しておき、圏外でも開けるようにする
 // 中身を更新したら VERSION を上げる（古い保存分が入れ替わる）
-const VERSION = "v1";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
+const VERSION = "v2";
+const FILES = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
