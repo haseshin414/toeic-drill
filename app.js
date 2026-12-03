@@ -1,122 +1,60 @@
-// ---------- データ（すべてオリジナル） ----------
-// [英語, 意味, Part1でよく出る語なら1]
-const VOCAB=[
-["lean","寄りかかる・立てかける",1],["stack","積み重ねる",1],["pile","山・積み重ね",1],["arrange","並べる・手配する",1],
-["hang","つるす・掛ける",1],["pour","注ぐ",1],["sweep","掃く",1],["wipe","拭く",1],["fold","折りたたむ",1],
-["load","積み込む",1],["unload","荷を降ろす",1],["board","乗り込む",1],["examine","調べる・診察する",1],
-["browse","（店で）見て回る",1],["reach for","〜に手を伸ばす",1],["ladder","はしご",1],["shelf","棚",1],
-["drawer","引き出し",1],["railing","手すり",1],["staircase","階段",1],["sidewalk","歩道",1],["pier","桟橋",1],
-["vehicle","乗り物・車両",1],["merchandise","商品",1],["potted plant","鉢植え",1],["awning","日よけ",1],
-["wheelbarrow","手押し一輪車",1],["crate","木箱",1],["podium","演台",1],
-["invoice","請求書"],["receipt","領収書"],["refund","返金"],["estimate","見積もり"],["budget","予算"],
-["expense","経費"],["revenue","収益"],["profit","利益"],["quarter","四半期"],["shipment","発送・発送品"],
-["inventory","在庫"],["supplier","供給業者"],["client","顧客"],["contract","契約"],["proposal","提案"],
-["deadline","締め切り"],["agenda","議題"],["attendance","出席"],["venue","会場"],["reservation","予約"],
-["itinerary","旅程"],["accommodation","宿泊施設"],["reimburse","払い戻す"],["renovate","改装する"],
-["relocate","移転する"],["postpone","延期する"],["confirm","確認する"],["submit","提出する"],["approve","承認する"],
-["announce","発表する"],["attach","添付する"],["require","必要とする"],["inquire","問い合わせる"],
-["inquiry","問い合わせ"],["assist","手伝う"],["recruit","採用する"],["applicant","応募者"],["candidate","候補者"],
-["résumé","履歴書"],["position","職・地位"],["promote","昇進させる・宣伝する"],["retire","退職する"],
-["colleague","同僚"],["supervisor","上司"],["personnel","人員・人事部"],["headquarters","本社"],["branch","支店"],
-["department","部署"],["facility","施設"],["equipment","機器・設備"],["maintenance","保守・点検"],["repair","修理"],
-["install","設置する"],["warranty","保証"],["defective","欠陥のある"],["replace","交換する"],
-["available","利用できる・手が空いている"],["eligible","資格がある"],["mandatory","義務の"],
-["complimentary","無料の"],["affordable","手頃な価格の"],["convenient","便利な"],["efficient","効率的な"],
-["reliable","信頼できる"],["temporary","一時的な"],["upcoming","今度の"],["previous","以前の"],["annual","年1回の"],
-["sufficient","十分な"],["substantial","相当な・かなりの"],["promptly","迅速に"],["approximately","約"],
-["currently","現在"],["frequently","頻繁に"],["regarding","〜に関して"],["due to","〜のせいで"],
-["in advance","前もって"],["on behalf of","〜を代表して"],["be responsible for","〜に責任がある"],
-["comply with","〜に従う"],["look forward to","〜を楽しみにする"],["fill out","記入する"],["set up","準備する・設置する"],
-["turn in","提出する"],["out of stock","在庫切れ"],["commute","通勤する"],["expand","拡大する"],
-["launch","開始する・発売する"],["merger","合併"],["negotiate","交渉する"],["survey","調査"],["complaint","苦情"],
-["subscription","定期購読"],["brochure","パンフレット"],["catering","料理の出張サービス"],["directory","案内板・名簿"],
-["property","不動産・物件"],["tenant","入居者"],["lease","賃貸借契約"],["landlord","家主"],["fare","運賃"],
-["delay","遅れ"],["transfer","異動する・乗り換える"]
-];
-
-// Part 5：q は「___」が空欄
-const P5=[
-{q:"The new software will help employees complete their tasks more ___.",c:["efficient","efficiency","efficiently","more efficient"],a:2,t:"品詞",e:"動詞 complete を修飾するので副詞。more の後ろでも形は副詞のまま。"},
-{q:"Ms. Tanaka was ___ for organizing the annual sales conference.",c:["responsible","responsibly","responsibility","responsibilities"],a:0,t:"品詞",e:"be responsible for 〜（〜に責任がある）。be動詞の後ろは形容詞。"},
-{q:"All applicants must submit their forms ___ Friday.",c:["by","until","since","during"],a:0,t:"前置詞",e:"「〜までに」の期限は by。until は「〜までずっと」の継続。"},
-{q:"___ the heavy rain, the outdoor event was held as scheduled.",c:["Although","Despite","Because","However"],a:1,t:"前置詞と接続詞",e:"後ろが名詞（the heavy rain）だけなので前置詞 Despite。Although は後ろに S+V が来る。"},
-{q:"___ the weather was bad, the event was held as scheduled.",c:["Despite","Although","Due to","Nevertheless"],a:1,t:"前置詞と接続詞",e:"後ろが S+V（the weather was）なので接続詞 Although。"},
-{q:"The report ___ by the accounting team last week.",c:["reviewed","was reviewed","has reviewed","reviewing"],a:1,t:"態・時制",e:"レポートは「確認される」側で受動態。last week があるので過去形。"},
-{q:"Mr. Lee has worked at the company ___ 2019.",c:["for","since","from","at"],a:1,t:"前置詞",e:"現在完了＋起点（2019年から）は since。for は期間（for five years）。"},
-{q:"Please contact ___ if you have any questions about the schedule.",c:["I","my","me","mine"],a:2,t:"代名詞",e:"動詞 contact の目的語なので目的格 me。"},
-{q:"The staff members finished the project by ___.",c:["they","their","them","themselves"],a:3,t:"代名詞",e:"by oneself で「自分たちだけで」。"},
-{q:"The company's profits increased ___ last year.",c:["significant","significantly","significance","signify"],a:1,t:"品詞",e:"動詞 increased を修飾するので副詞。"},
-{q:"We received many ___ from customers about the new product.",c:["inquire","inquiries","inquiring","inquired"],a:1,t:"品詞",e:"many の後ろは可算名詞の複数形。"},
-{q:"The museum will be closed ___ renovations.",c:["because","due to","since","so that"],a:1,t:"前置詞と接続詞",e:"後ろが名詞（renovations）なので前置詞 due to。because は接続詞。"},
-{q:"Employees ___ to attend the safety training next Monday.",c:["require","are required","requiring","have required"],a:1,t:"態・時制",e:"be required to do で「〜するよう求められる」。社員は求められる側。"},
-{q:"The hotel offers ___ breakfast to all guests.",c:["complimentary","complimenting","compliment","complimentarily"],a:0,t:"品詞",e:"名詞 breakfast を修飾するので形容詞。complimentary＝無料の。"},
-{q:"For more details, please refer to the ___ brochure.",c:["enclose","enclosed","enclosing","enclosure"],a:1,t:"分詞",e:"パンフレットは「同封された」側なので過去分詞 enclosed。"},
-{q:"The meeting has been ___ until next Thursday.",c:["postponed","postponing","postpone","postponement"],a:0,t:"態・時制",e:"has been ＋過去分詞で現在完了の受動態。会議は延期される側。"},
-{q:"___ you have finished the survey, please return it to the front desk.",c:["Once","During","Despite","Because of"],a:0,t:"前置詞と接続詞",e:"後ろが S+V なので接続詞。Once＝〜したらすぐ。ほかの3つは前置詞。"},
-{q:"The price of the tickets ___ tax.",c:["include","includes","including","inclusion"],a:1,t:"主語と動詞の一致",e:"主語は The price（単数）。of the tickets に惑わされない。"},
-{q:"Neither the manager ___ her assistant was available.",c:["or","and","nor","but"],a:2,t:"相関接続詞",e:"neither A nor B で「AもBも〜ない」。"},
-{q:"The conference room is large ___ to hold 100 people.",c:["too","so","enough","very"],a:2,t:"語法",e:"形容詞＋enough to do で「〜するのに十分…」。enough は形容詞の後ろに置く。"},
-{q:"Customers can return items ___ 30 days of purchase.",c:["within","between","among","along"],a:0,t:"前置詞",e:"within 30 days で「30日以内に」。"},
-{q:"The store is open ___ 9 A.M. to 6 P.M.",c:["from","at","by","since"],a:0,t:"前置詞",e:"from A to B で「AからBまで」。"},
-{q:"Mr. Brown, ___ joined the company last month, will lead the project.",c:["who","which","whose","whom"],a:0,t:"関係詞",e:"人が先行詞で、後ろに主語が欠けている（___ joined）ので主格 who。"},
-{q:"The ___ of the new policy will take place in April.",c:["implement","implementation","implemented","implements"],a:1,t:"品詞",e:"the ___ of の形は名詞。implementation＝実施。"},
-{q:"Please read the instructions ___ before using the machine.",c:["careful","carefully","care","caring"],a:1,t:"品詞",e:"動詞 read を修飾するので副詞。"},
-{q:"The sales team ___ its target for three consecutive months.",c:["has exceeded","exceeding","to exceed","exceed"],a:0,t:"態・時制",e:"文に動詞がないので述語が必要。主語 team は単数扱いなので exceed は不可。"},
-{q:"Our company is looking for a ___ person to manage the new office.",c:["rely","reliable","reliably","reliance"],a:1,t:"品詞",e:"名詞 person を修飾するので形容詞。"},
-{q:"The shipment arrived two days ___ than expected.",c:["early","earliest","earlier","earliness"],a:2,t:"比較",e:"than があるので比較級。"},
-{q:"Visitors must sign in at the reception desk ___ entering the building.",c:["before","because","although","so"],a:0,t:"前置詞と接続詞",e:"before は前置詞としても使えるので、後ろに動名詞 entering が置ける。"},
-{q:"The manager will ___ the proposal and make a decision next week.",c:["review","reviews","reviewed","reviewing"],a:0,t:"動詞の形",e:"助動詞 will の後ろは動詞の原形。"},
-{q:"Each of the participants ___ a certificate.",c:["receive","receives","receiving","have received"],a:1,t:"主語と動詞の一致",e:"Each of 〜 は単数扱い。"},
-{q:"The workshop was ___ informative that many people asked for another session.",c:["such","so","too","very"],a:1,t:"語法",e:"so ＋形容詞＋that で「とても〜なので…」。such の後ろは名詞句。"}
-];
-
-// Part 2：q を読み上げ → (A)(B)(C) を読み上げ
-const P2=[
-{q:"Where is the nearest post office?",c:["It's next to the bank.","At three o'clock.","Yes, I posted it."],a:0,e:"Where は場所。(C) は post の音のひっかけ。疑問詞の質問に Yes/No は答えにならない。"},
-{q:"When does the meeting start?",c:["In the conference room.","At ten thirty.","Mr. Kim will lead it."],a:1,e:"When は時。(A) は Where への答え。"},
-{q:"Who's in charge of the new project?",c:["Ms. Patel is.","It's free of charge.","Next month."],a:0,e:"Who は人。(B) は charge の繰り返しのひっかけ。"},
-{q:"Why was the train delayed?",c:["Because of the snow.","By train.","Twenty minutes ago."],a:0,e:"Why は理由。(B) は train の繰り返し。"},
-{q:"How did you get to the conference?",c:["I took a taxi.","It was very informative.","About two hours."],a:0,e:"How did you get to 〜 は手段。(B) は How was 〜 への答え。"},
-{q:"Would you like some coffee?",c:["Yes, I like the café.","No, thanks. I just had some.","It's on the table."],a:1,e:"勧誘には受けるか断るか。(A) は like と coffee/café の音のひっかけ。"},
-{q:"Could you send me the report?",c:["Sure, I'll email it right away.","Yes, it was a good trip.","On the second floor."],a:0,e:"依頼には引き受けるか断るか。"},
-{q:"Didn't you go to the training session?",c:["No, I had a client meeting.","The train leaves at five.","It's a new session."],a:0,e:"否定疑問文は普通の疑問文と同じに考える。(B) は train の音のひっかけ。"},
-{q:"Which printer should I use?",c:["The one by the window.","Yes, it's printed.","Twenty copies."],a:0,e:"Which には the one 〜 で答えることが多い。"},
-{q:"The copy machine isn't working.",c:["I'll call the repair service.","Five copies, please.","He's working late."],a:0,e:"平叙文には対応を答える。(B)(C) は copy と working の繰り返し。"},
-{q:"Let's have lunch at the new Italian restaurant.",c:["That sounds great.","It opened at noon.","Yes, I've been to Italy."],a:0,e:"提案には賛成か反対か。(C) は Italian と Italy の音のひっかけ。"},
-{q:"How much does the ticket cost?",c:["Twenty-five dollars.","Two tickets.","It's very costly."],a:0,e:"How much は値段。How many と聞き分ける。"},
-{q:"Is the report due today or tomorrow?",c:["Yes, it is.","Tomorrow morning.","I reported it."],a:1,e:"A or B の選択疑問文には Yes/No で答えない。"},
-{q:"Have you met the new manager yet?",c:["Not yet, but I will this afternoon.","We met our sales goal.","The office is new."],a:0,e:"(B) は met の繰り返し、(C) は new の繰り返し。"},
-{q:"Why don't we take a break?",c:["Because it's broken.","Good idea. I'm tired.","I took it yesterday."],a:1,e:"Why don't we 〜? は「〜しませんか」という提案。理由を聞いていない。"},
-{q:"Who should I give this package to?",c:["Leave it at the front desk.","It's a big package.","Yes, I gave it."],a:0,e:"人名ではなく「受付に置いて」と答える間接的な応答。Part 2 で多い形。"},
-{q:"When will the new store open?",c:["Downtown.","It hasn't been decided yet.","The door is open."],a:1,e:"「まだ決まっていない」「わからない」系は正解になりやすい。"},
-{q:"Where can I find the sales figures?",c:["They're in the shared folder.","Sales are up.","By Friday."],a:0,e:"Where は場所。(B) は sales の繰り返し。"},
-{q:"Can you help me move these boxes?",c:["Sure, where do you want them?","We moved last year.","In the box."],a:0,e:"依頼に引き受けて質問を返す形。(B)(C) は単語の繰り返し。"},
-{q:"How long will the meeting last?",c:["About an hour.","Last week.","In room three."],a:0,e:"How long は長さ。(B) は last の別の意味のひっかけ。"},
-{q:"Do you know where Ms. Chen is?",c:["She's out for lunch.","It's not mine.","At the meeting yesterday."],a:0,e:"Do you know where 〜? の本当の質問は「どこにいるか」。"},
-{q:"What time does the store close tonight?",c:["It's close to the station.","At nine.","Tonight's show."],a:1,e:"(A) は close（近い）の別の意味のひっかけ。"},
-{q:"Should we order more paper?",c:["We still have plenty.","In order.","The newspaper."],a:0,e:"「まだ十分ある」で、注文は不要と間接的に答えている。"},
-{q:"Whose jacket is this?",c:["I think it's Mr. Ono's.","It's a nice jacket.","Yes, it's this."],a:0,e:"Whose は持ち主。"},
-{q:"Why don't you ask Kevin for help?",c:["He's on vacation this week.","He asked me.","At the front desk."],a:0,e:"提案に「彼は休暇中」と間接的に断っている。"}
-];
+"use strict";
+// TOEICすき間ドリル：画面と学習の仕組み。データは data.js。
 
 // ---------- 保存 ----------
 const KEY="toeic-drill-v1";
-let S={srs:{},days:{},p5t:[]};
+let S={srs:{},days:{},p5t:[],hist:{}};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+if(!S.hist)S.hist={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
 const GOAL=30, DAY=864e5, INT=[0,1,3,7,14,30];
-const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-function keyOf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+const pad=n=>String(n).padStart(2,"0");
+const keyOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>keyOf(new Date());
 function streak(){let n=0;const d=new Date();if(!S.days[keyOf(d)])d.setDate(d.getDate()-1);while(S.days[keyOf(d)]){n++;d.setDate(d.getDate()-1);}return n}
-function grade(id,ok){
-  const st=S.srs[id]||{b:0,d:0};
-  st.b=ok?Math.min(st.b+1,5):0;
-  st.d=Date.now()+(st.b===0?10*60e3:INT[st.b]*DAY);
-  S.srs[id]=st; const t=today(); S.days[t]=(S.days[t]||0)+1; save();
+
+// ---------- 問題のID ----------
+const VMAP={}; VOCAB.forEach(v=>VMAP["v:"+v[0]]=v);
+const VID=Object.keys(VMAP), P5ID=P5.map((_,i)=>"p5:"+i), P2ID=P2.map((_,i)=>"p2:"+i), CID=CQ.map((_,i)=>"c:"+i);
+const ALL=[...VID,...P5ID,...P2ID,...CID];
+const kind=id=>id.slice(0,id.indexOf(":"));
+const num=id=>+id.slice(id.indexOf(":")+1);
+
+// 弱点の集計に使う分類
+function cat(id){
+  const k=kind(id);
+  if(k==="v")return "単語・"+(VMAP[id][2]?"Part 1の語":"ビジネスの語");
+  if(k==="p5")return "Part 5・"+P5[num(id)].t;
+  if(k==="p2")return "Part 2・"+P2[num(id)].g;
+  return "コア・"+CQ[num(id)].w;
 }
+
+// ---------- 復習の間隔と記録 ----------
+// q：0＝だめ／不正解、1＝あいまい、2＝覚えた／正解
+function grade(id,q){
+  const st=S.srs[id]||{b:0,d:0};
+  if(q===2)st.b=Math.min(st.b+1,5); else if(q===1)st.b=Math.max(1,st.b-1); else st.b=0;
+  st.d=Date.now()+(st.b===0?10*60e3:INT[st.b]*DAY);
+  S.srs[id]=st;
+  const t=today(); S.days[t]=(S.days[t]||0)+1;
+  const c=cat(id); const h=S.hist[c]||[]; h.push(q===2?1:0); S.hist[c]=h.slice(-20);
+  save();
+}
+// 直近20回の正答率が8割未満の分類（3回以上解いたものだけ）
+function weakCats(){
+  return Object.entries(S.hist).filter(([,h])=>h.length>=3)
+    .map(([name,h])=>({name,n:h.length,acc:h.reduce((a,b)=>a+b,0)/h.length}))
+    .filter(x=>x.acc<0.8).sort((a,b)=>a.acc-b.acc||b.n-a.n);
+}
+function weakIds(){
+  const names=weakCats().slice(0,3).map(x=>x.name);
+  return ALL.filter(id=>names.includes(cat(id))||(S.srs[id]&&S.srs[id].b===0));
+}
+
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a};
-function dueCount(ids){const now=Date.now();return ids.filter(id=>S.srs[id]&&S.srs[id].d<=now).length}
-function newCount(ids){return ids.filter(id=>!S.srs[id]).length}
+const dueCount=ids=>{const now=Date.now();return ids.filter(id=>S.srs[id]&&S.srs[id].d<=now).length};
+const newCount=ids=>ids.filter(id=>!S.srs[id]).length;
 function pick(ids,n){
   const now=Date.now();
   const due=ids.filter(id=>S.srs[id]&&S.srs[id].d<=now).sort((a,b)=>S.srs[a].d-S.srs[b].d);
@@ -124,29 +62,76 @@ function pick(ids,n){
   const rest=ids.filter(id=>S.srs[id]&&S.srs[id].d>now).sort((a,b)=>S.srs[a].d-S.srs[b].d);
   return shuffle([...due,...fresh,...rest].slice(0,n));
 }
-const VID=VOCAB.map(v=>"v:"+v[0]), P5ID=P5.map((_,i)=>"p5:"+i), P2ID=P2.map((_,i)=>"p2:"+i);
 
-// ---------- 音声 ----------
+// ---------- 音声（iPhone内蔵の読み上げ） ----------
 const canSpeak="speechSynthesis" in window;
 function voice(){const vs=canSpeak?speechSynthesis.getVoices():[];return vs.find(v=>v.lang==="en-US"&&/Samantha|Google US|Aria|Jenny/.test(v.name))||vs.find(v=>v.lang==="en-US")||vs.find(v=>/^en/.test(v.lang))}
 function say(parts,rate){
-  if(!canSpeak)return; try{speechSynthesis.cancel();
-  const v=voice();[].concat(parts).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="en-US";if(v)u.voice=v;u.rate=rate||0.95;speechSynthesis.speak(u);});}catch(e){}
+  if(!canSpeak)return;
+  try{speechSynthesis.cancel();const v=voice();
+    [].concat(parts).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="en-US";if(v)u.voice=v;u.rate=rate||0.95;speechSynthesis.speak(u);});}catch(e){}
 }
-if(canSpeak){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{};}catch(e){}}
+if(canSpeak){try{speechSynthesis.getVoices();}catch(e){}}
 const ICON_PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
 
-// ---------- 画面 ----------
+// ---------- コアイメージの図（自作の簡単な図） ----------
+const T=(x,y,s,c)=>`<text x="${x}" y="${y}" class="d-t${c?" "+c:""}">${s}</text>`;
+const ARW=(d,c)=>`<path d="${d}" class="d-a${c?" "+c:""}" marker-end="url(#ah)"/>`;
+const CIR=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+const REC=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" class="${c}"/>`;
+const LIN=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"/>`;
+const ME=(x,y,s)=>CIR(x,y,15,"d-me")+T(x,y+32,s||"自分");
+const DG={
+ take: ME(50,52)+REC(170,38,28,28,"d-acc")+ARW("M168,48 Q120,8 72,44")+T(184,90,"物・時間・仕事"),
+ get:  CIR(55,52,16,"d-me")+T(55,92,"持っていない")+ARW("M78,52 L158,52")+CIR(185,52,16,"d-acc")+T(185,92,"持っている／なる"),
+ make: CIR(35,40,5,"d-acc")+CIR(52,62,5,"d-acc")+CIR(32,70,5,"d-acc")+CIR(58,40,5,"d-acc")+T(45,98,"材料")+ARW("M78,55 L140,55")+REC(152,32,52,44,"d-acc")+T(178,98,"形になる"),
+ have: CIR(120,55,46,"d-zone")+REC(106,42,28,26,"d-acc")+T(120,116,"自分の領域の中にある"),
+ give: ME(40,52)+ME(200,52,"相手")+REC(108,30,24,24,"d-acc")+ARW("M62,60 L176,60"),
+ come: ARW("M30,55 L160,55")+CIR(185,55,16,"d-acc")+T(185,92,"話の中心"),
+ go:   CIR(50,55,16,"d-acc")+T(50,92,"中心")+ARW("M74,55 L210,55"),
+ bring:REC(80,28,22,22,"d-acc")+ARW("M30,58 L160,58")+CIR(185,58,16,"d-acc")+T(185,95,"中心（こちら）"),
+ put:  LIN(40,96,200,96,"d-line")+REC(108,18,24,24,"d-acc")+ARW("M120,46 L120,88")+CIR(120,96,4,"d-acc")+T(170,88,"ここに"),
+ keep: ARW("M24,96 L214,96","d-thin")+T(205,114,"時間")+REC(34,46,170,30,"d-soft")+T(119,66,"同じ状態のまま"),
+ hold: REC(105,40,30,30,"d-acc")+`<path d="M96,32 Q78,55 96,78" class="d-hand"/><path d="M144,32 Q162,55 144,78" class="d-hand"/>`+T(120,104,"しっかりつかむ（一時的に）"),
+ run:  ARW("M85,38 A45,24 0 1 1 78,70","")+CIR(120,54,6,"d-acc")+T(120,108,"止まらず動き続ける"),
+ on:   LIN(30,82,210,82,"d-line")+REC(100,52,40,30,"d-acc")+LIN(100,82,140,82,"d-hl")+T(120,106,"面に接している"),
+ in:   REC(70,22,100,72,"d-box")+REC(106,50,28,26,"d-acc")+T(120,112,"囲いの中"),
+ at:   LIN(24,72,216,72,"d-line")+ARW("M120,20 L120,58")+CIR(120,72,7,"d-acc")+T(120,98,"一点"),
+ over: REC(100,64,40,30,"d-acc")+ARW("M40,96 Q120,-10 200,96")+T(120,114,"上を越える・覆う"),
+ through: LIN(80,36,160,36,"d-line")+LIN(80,78,160,78,"d-line")+ARW("M24,57 L214,57")+T(120,104,"中を通り抜ける"),
+ by:   REC(78,40,32,32,"d-box")+REC(116,40,32,32,"d-acc")+T(113,100,"すぐそば"),
+ for:  ARW("M30,55 L162,55","d-dash")+CIR(186,55,15,"d-me")+T(110,96,"向かう先（届いたかは問わない）"),
+ to:   ARW("M30,55 L166,55")+CIR(186,55,15,"d-acc")+T(120,96,"到達点（届く）"),
+ from: CIR(48,55,13,"d-acc")+T(48,92,"起点")+ARW("M68,55 L212,55"),
+ with: CIR(96,55,17,"d-acc")+CIR(146,55,17,"d-acc")+LIN(113,55,129,55,"d-hl")+T(121,98,"一緒に・伴って")
+};
+function diagram(w){
+  return `<svg viewBox="0 0 240 120" class="dg" role="img" aria-label="${esc(w)}のコアイメージ"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-af"/></marker></defs>${DG[w]||""}</svg>`;
+}
+
+// ---------- 画面の部品 ----------
 const app=document.getElementById("app");
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
 let timerId=null;
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function stopAll(){stopTimer();if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+function setWidths(){document.querySelectorAll("[data-w]").forEach(el=>{el.style.width=el.dataset.w+"%";});}
+const LABEL={v:"単語",p5:"Part 5",p2:"Part 2",c:"コアイメージ"};
+const MODE_NAME={v:"単語",p5:"Part 5 スピード",p2:"Part 2 応答",c:"コアイメージ",w:"弱点ドリル"};
 
+// ---------- ホーム ----------
 function home(){
-  stopTimer(); if(canSpeak)try{speechSynthesis.cancel()}catch(e){}
+  stopAll();
   const t=S.days[today()]||0, pct=Math.min(100,Math.round(t/GOAL*100));
-  const avg=S.p5t.length?(S.p5t.slice(-30).reduce((a,b)=>a+b,0)/Math.min(30,S.p5t.length)).toFixed(1):"—";
-  const chip=(ids)=>{const d=dueCount(ids),n=newCount(ids);return d?`復習 ${d}`:(n?`未学習 ${n}`:"自由練習")};
+  const n5=Math.min(30,S.p5t.length);
+  const avg=n5?(S.p5t.slice(-30).reduce((a,b)=>a+b,0)/n5).toFixed(1):"—";
+  const chip=ids=>{const d=dueCount(ids),n=newCount(ids);return d?`復習 ${d}`:(n?`未学習 ${n}`:"自由練習")};
+  const weak=weakCats().slice(0,4);
+  const weakHtml=weak.length
+    ?`<ul class="weak">${weak.map(w=>`<li><span>${esc(w.name)}</span><span class="pc">${Math.round(w.acc*100)}%</span><div class="bar ng"><i data-w="${Math.round(w.acc*100)}"></i></div></li>`).join("")}</ul>
+      <button class="btn" id="m-w">弱点ドリル（10問）</button>`
+    :`<p class="note plain">まだ弱点は見つかっていません。各モードを解くと、正答率が8割未満の分類がここに出ます（3問以上解いた分類が対象）。</p>`;
   app.innerHTML=`
   <div><h1>TOEICすき間ドリル</h1><p class="sub">Part 5を速くして、Part 7に時間を残す</p></div>
   <div class="panel">
@@ -154,84 +139,99 @@ function home(){
       <div class="stat"><div class="n">${t}<small class="unit"> / ${GOAL}</small></div><div class="l">今日の問題数</div></div>
       <div class="stat"><div class="n">${streak()}<small class="unit"> 日</small></div><div class="l">連続学習</div></div>
     </div>
-    <div class="bar" aria-label="今日の目標の達成度"><i id="goalbar"></i></div>
+    <div class="bar" aria-label="今日の目標の達成度"><i data-w="${pct}"></i></div>
+  </div>
+  <div class="panel">
+    <div class="tag">弱点</div>
+    ${weakHtml}
   </div>
   <div class="modes">
-    <button class="mode" id="m-v"><b>単語</b><span>4択・音声付き。Part 1の物や動作の語も含む</span><em>${chip(VID)}</em></button>
+    <button class="mode" id="m-v"><b>単語</b><span>例文付き。思い出してから答えを見て、3段階で自己評価</span><em>${chip(VID)}</em></button>
+    <button class="mode" id="m-c"><b>コアイメージ</b><span>take・get・on・by などを、図の「核の意味」から解く</span><em>${chip(CID)}</em></button>
     <button class="mode" id="m-5"><b>Part 5 スピード</b><span>1問20秒以内。平均 ${avg} 秒（直近30問）</span><em>${chip(P5ID)}</em></button>
     <button class="mode" id="m-2"><b>Part 2 応答</b><span>音声を聞いて、自然な応答を3択から選ぶ</span><em>${chip(P2ID)}</em></button>
+    <button class="mode" id="m-z"><b>コアの図鑑</b><span>基本動詞12語と前置詞10語の、図と使い方の一覧</span></button>
   </div>
-  <p class="note">1回10問です。間違えた問題は10分後に、正解した問題は1→3→7→14→30日後に、もう一度出ます。記録はこの端末のこのブラウザに保存されます。${canSpeak?"":"<br>この環境では音声読み上げが使えません。"}</p>`;
-  document.getElementById("goalbar").style.width=pct+"%";
-  document.getElementById("m-v").onclick=()=>run("v");
-  document.getElementById("m-5").onclick=()=>run("p5");
-  document.getElementById("m-2").onclick=()=>run("p2");
+  <p class="note">1回10問です。間違えた問題は10分後に、正解した問題は1→3→7→14→30日後に、もう一度出ます。記録はこの端末のブラウザの中だけに保存されます。${canSpeak?"":"<br>この環境では音声読み上げが使えません。"}</p>`;
+  setWidths();
+  $("m-v").onclick=()=>run("v"); $("m-c").onclick=()=>run("c");
+  $("m-5").onclick=()=>run("p5"); $("m-2").onclick=()=>run("p2");
+  $("m-z").onclick=()=>zukan();
+  if($("m-w"))$("m-w").onclick=()=>run("w");
 }
 
+// ---------- セッション ----------
 function run(mode){
-  const ids=mode==="v"?pick(VID,10):mode==="p5"?pick(P5ID,10):pick(P2ID,10);
-  const sess={mode,ids,i:0,ok:0,miss:[]};
-  show(sess);
+  const src={v:VID,p5:P5ID,p2:P2ID,c:CID}[mode];
+  const ids=mode==="w"?pick(weakIds(),10):pick(src,10);
+  if(!ids.length)return home();
+  show({mode,ids,i:0,ok:0,miss:[]});
 }
-
-function header(sess,label){
-  return `<div class="top"><span class="tag">${label} · ${sess.i+1} / ${sess.ids.length}</span><button class="btn ghost small" id="quit">やめる</button></div>`;
+function header(sess,id){
+  return `<div class="top"><span class="tag">${MODE_NAME[sess.mode]}${sess.mode==="w"?" · "+LABEL[kind(id)]:""} · ${sess.i+1} / ${sess.ids.length}</span><button class="btn ghost small" id="quit">やめる</button></div>`;
 }
-function bindQuit(){document.getElementById("quit").onclick=home}
-
 function show(sess){
-  stopTimer();
+  stopAll();
   if(sess.i>=sess.ids.length)return summary(sess);
-  if(sess.mode==="v")vocabQ(sess); else if(sess.mode==="p5")p5Q(sess); else p2Q(sess);
+  const id=sess.ids[sess.i], k=kind(id);
+  if(k==="v")vocabQ(sess,id); else if(k==="p5")p5Q(sess,id); else if(k==="p2")p2Q(sess,id); else coreQ(sess,id);
+  $("quit").onclick=home;
   window.scrollTo(0,0);
 }
-
-function after(sess,ok,id,missText,resultHtml){
-  grade(id,ok); if(ok)sess.ok++; else sess.miss.push(missText);
-  const box=document.getElementById("after");
-  box.innerHTML=resultHtml+`<button class="btn" id="next">${sess.i+1<sess.ids.length?"次へ":"結果を見る"}</button>`;
-  const nx=document.getElementById("next"); nx.focus({preventScroll:true});
-  nx.onclick=()=>{sess.i++;show(sess)};
+const next=sess=>{sess.i++;show(sess)};
+// 選択問題の答え合わせのあと：記録して、結果と「次へ」を出す
+function finish(sess,id,ok,missText,html){
+  grade(id,ok?2:0); if(ok)sess.ok++; else sess.miss.push(missText);
+  const box=$("after");
+  box.innerHTML=html+`<button class="btn" id="next">${sess.i+1<sess.ids.length?"次へ":"結果を見る"}</button>`;
+  const nx=$("next"); nx.focus({preventScroll:true}); nx.onclick=()=>next(sess);
 }
-
 function markChoices(sel,correct){
   document.querySelectorAll(".ch").forEach((b,k)=>{b.disabled=true;
     if(k===correct)b.classList.add("ok"); else if(k===sel)b.classList.add("ng"); else b.classList.add("dim");});
-  const sk=document.getElementById("skip"); if(sk)sk.remove();
+  const sk=$("skip"); if(sk)sk.remove();
 }
+const speakBtn=(id,label)=>canSpeak?`<button class="btn ghost small sp" id="${id}"><span class="ico">${ICON_PLAY}</span> ${label}</button>`:"";
 
-// 単語
-function vocabQ(sess){
-  const id=sess.ids[sess.i], v=VOCAB.find(x=>"v:"+x[0]===id.slice(0));
-  const enToJa=Math.random()<0.7;
-  const others=shuffle(VOCAB.filter(x=>x!==v)).slice(0,3);
-  const opts=shuffle([v,...others]); const correct=opts.indexOf(v);
-  app.innerHTML=header(sess,"単語")+`
+// 単語：思い出す → 答えを見る → 3段階で自己評価
+function vocabQ(sess,id){
+  const v=VMAP[id], enToJa=Math.random()<0.7;
+  app.innerHTML=header(sess,id)+`
   <div class="panel">
     <div class="q ${enToJa?"word":"ja"}">${esc(enToJa?v[0]:v[1])}</div>
-    ${enToJa&&canSpeak?`<button class="btn ghost small sp" id="sp"><span class="ico">${ICON_PLAY}</span> 発音</button>`:""}
-    <div class="choices">${opts.map((o,k)=>`<button class="ch${enToJa?"":" en"}" data-k="${k}"><span>${esc(enToJa?o[1]:o[0])}</span></button>`).join("")}</div>
-    <button class="skip" id="skip">わからない</button>
+    ${enToJa?speakBtn("sp","発音"):""}
+    <p class="note center">${enToJa?"意味を思い浮かべてから":"英語を思い浮かべてから"}、答えを見る</p>
+    <button class="btn" id="reveal">答えを見る</button>
     <div id="after" class="after"></div>
   </div>`;
-  bindQuit();
-  const sp=document.getElementById("sp"); if(sp)sp.onclick=()=>say(v[0],0.9);
-  const done=(sel)=>{
-    const ok=sel===correct; markChoices(sel,correct); say(v[0],0.9);
-    after(sess,ok,id,`<b>${esc(v[0])}</b>　${esc(v[1])}`,
-      `<div class="result ${ok?"ok":"ng"}"><div class="h">${ok?"正解":sel<0?"わからない（復習に回します）":"不正解"}</div>
-       <div><b class="en">${esc(v[0])}</b>　${esc(v[1])}${v[2]?'　<span class="tag">Part 1</span>':""}</div></div>`);
+  if($("sp"))$("sp").onclick=()=>say(v[0],0.9);
+  $("reveal").onclick=()=>{
+    $("reveal").remove(); say([v[0],v[3]],0.9);
+    $("after").innerHTML=`
+      <div class="card">
+        <div><b class="en big">${esc(v[0])}</b>${v[2]?' <span class="tag">Part 1</span>':""}</div>
+        <div class="mean">${esc(v[1])}</div>
+        <div class="ex en">${esc(v[3])}</div>
+        <div class="note plain">${esc(v[4])}</div>
+      </div>
+      ${speakBtn("sp2","例文をもう一度")}
+      <div class="rate">
+        <button class="btn r0" id="r0">だめ<small>10分後</small></button>
+        <button class="btn r1" id="r1">あいまい<small>明日</small></button>
+        <button class="btn r2" id="r2">覚えた<small>間隔をのばす</small></button>
+      </div>`;
+    if($("sp2"))$("sp2").onclick=()=>say([v[0],v[3]],0.9);
+    const rate=q=>{grade(id,q);if(q===2)sess.ok++;else sess.miss.push(`<b>${esc(v[0])}</b>　${esc(v[1])}`);next(sess);};
+    $("r0").onclick=()=>rate(0); $("r1").onclick=()=>rate(1); $("r2").onclick=()=>rate(2);
   };
-  document.querySelectorAll(".ch").forEach(b=>b.onclick=()=>done(+b.dataset.k));
-  document.getElementById("skip").onclick=()=>done(-1);
 }
 
-// Part 5
+// Part 5：1問20秒
 const LIMIT=20;
-function p5Q(sess){
-  const id=sess.ids[sess.i], p=P5[+id.split(":")[1]];
+function p5Q(sess,id){
+  const p=P5[num(id)];
   const sent=esc(p.q).replace("___",'<span class="blank"></span>');
-  app.innerHTML=header(sess,"Part 5")+`
+  app.innerHTML=header(sess,id)+`
   <div class="panel">
     <div class="timer" id="tm"><i></i></div>
     <div class="q en">${sent}</div>
@@ -239,63 +239,121 @@ function p5Q(sess){
     <button class="skip" id="skip">わからない</button>
     <div id="after" class="after"></div>
   </div>`;
-  bindQuit();
-  const t0=Date.now(), tm=document.getElementById("tm"), bar=tm.firstElementChild;
+  const t0=Date.now(), tm=$("tm"), bar=tm.firstElementChild;
   let finished=false;
   const done=(sel,timeout)=>{
     if(finished)return; finished=true; stopTimer();
     const sec=Math.round((Date.now()-t0)/100)/10;
     const ok=sel===p.a&&!timeout&&sec<=LIMIT;
-    const rightAns=`(${"ABCD"[p.a]}) ${p.c[p.a]}`;
-    if(sel>=0)S.p5t.push(Math.min(sec,60)); if(S.p5t.length>200)S.p5t=S.p5t.slice(-200);
+    const ans=`(${"ABCD"[p.a]}) ${p.c[p.a]}`;
+    if(sel>=0){S.p5t.push(Math.min(sec,60)); if(S.p5t.length>200)S.p5t=S.p5t.slice(-200);}
     markChoices(sel,p.a);
-    let head=ok?`正解 · ${sec}秒`:timeout?"時間切れ（20秒）":sel<0?"わからない":sel===p.a?`正解だけど ${sec}秒（20秒超え）`:`不正解 · ${sec}秒`;
-    after(sess,ok,id,`<b>${esc(rightAns)}</b>　${esc(p.t)}：${esc(p.e)}`,
+    const head=ok?`正解 · ${sec}秒`:timeout?"時間切れ（20秒）":sel<0?"わからない":sel===p.a?`正解だけど ${sec}秒（20秒超え）`:`不正解 · ${sec}秒`;
+    finish(sess,id,ok,`<b>${esc(ans)}</b>　${esc(p.t)}：${esc(p.e)}`,
       `<div class="result ${ok?"ok":"ng"}"><div class="h">${head}</div>
-       <div><span class="tag">${esc(p.t)}</span></div><div>正解は <b class="en">${esc(rightAns)}</b>。${esc(p.e)}</div></div>`);
+       <div><span class="tag">${esc(p.t)}</span></div><div>正解は <b class="en">${esc(ans)}</b>。${esc(p.e)}</div></div>`);
   };
   timerId=setInterval(()=>{const r=Math.max(0,1-(Date.now()-t0)/(LIMIT*1000));bar.style.width=(r*100)+"%";if(r<0.25)tm.classList.add("late");if(r<=0)done(-1,true);},100);
   document.querySelectorAll(".ch").forEach(b=>b.onclick=()=>done(+b.dataset.k,false));
-  document.getElementById("skip").onclick=()=>done(-1,false);
+  $("skip").onclick=()=>done(-1,false);
 }
 
-// Part 2
-function p2Q(sess){
-  const id=sess.ids[sess.i], p=P2[+id.split(":")[1]];
+// Part 2：音声を聞いて3択
+function p2Q(sess,id){
+  const p=P2[num(id)];
   const play=()=>say([p.q,"A. "+p.c[0],"B. "+p.c[1],"C. "+p.c[2]],0.95);
-  app.innerHTML=header(sess,"Part 2")+`
+  app.innerHTML=header(sess,id)+`
   <div class="panel">
     <button class="big-play" id="play">${ICON_PLAY}<span>${canSpeak?"音声を再生":"音声が使えないので文字で表示"}</span></button>
-    <div id="script" class="transcript" ${canSpeak?"hidden":""}><div><b>Q.</b> ${esc(p.q)}</div>${p.c.map((c,k)=>`<div>(${"ABC"[k]}) ${esc(c)}</div>`).join("")}</div>
+    <div id="script" class="transcript"${canSpeak?" hidden":""}><div><b>Q.</b> ${esc(p.q)}</div>${p.c.map((c,k)=>`<div>(${"ABC"[k]}) ${esc(c)}</div>`).join("")}</div>
     <div class="choices">${p.c.map((_,k)=>`<button class="ch en center" data-k="${k}"><span class="k">(${"ABC"[k]})</span></button>`).join("")}</div>
     <button class="skip" id="skip">わからない</button>
     <div id="after" class="after"></div>
   </div>`;
-  bindQuit();
-  document.getElementById("play").onclick=play;
-  const done=(sel)=>{
+  $("play").onclick=play;
+  const done=sel=>{
     const ok=sel===p.a; markChoices(sel,p.a);
-    document.getElementById("script").hidden=false;
-    document.getElementById("play").querySelector("span").textContent="もう一度聞く";
-    after(sess,ok,id,`<b>${esc(p.q)}</b> → ${esc(p.c[p.a])}`,
-      `<div class="result ${ok?"ok":"ng"}"><div class="h">${ok?"正解":sel<0?"わからない":"不正解"}（正解は ${"ABC"[p.a]}）</div><div>${esc(p.e)}</div></div>`);
+    $("script").hidden=false;
+    $("play").querySelector("span").textContent="もう一度聞く";
+    finish(sess,id,ok,`<b>${esc(p.q)}</b> → ${esc(p.c[p.a])}`,
+      `<div class="result ${ok?"ok":"ng"}"><div class="h">${ok?"正解":sel<0?"わからない":"不正解"}（正解は ${"ABC"[p.a]}）</div>
+       <div><span class="tag">${esc(p.g)}</span></div><div>${esc(p.e)}</div></div>`);
   };
   document.querySelectorAll(".ch").forEach(b=>b.onclick=()=>done(+b.dataset.k));
-  document.getElementById("skip").onclick=()=>done(-1);
+  $("skip").onclick=()=>done(-1);
 }
 
-function summary(sess){
-  stopTimer();
-  const label={v:"単語",p5:"Part 5",p2:"Part 2"}[sess.mode];
-  app.innerHTML=`
-  <div class="top"><span class="tag">${label} · 結果</span></div>
+// コアイメージ：動詞は「この意味は？」、前置詞は「空欄に入るのは？」
+function coreCard(w,hi){
+  const c=CORE[w];
+  return `<div class="card">
+    <div class="corehead"><b class="en big">${esc(w)}</b><span class="corecore">${esc(c.core)}</span></div>
+    ${diagram(w)}
+    <ul class="uses">${c.uses.map((u,k)=>`<li${k===hi?' class="hi"':""}><b class="en">${esc(u[0])}</b><span>${esc(u[1])}</span><small>→ ${esc(u[2])}</small></li>`).join("")}</ul>
+  </div>`;
+}
+function coreQ(sess,id){
+  const q=CQ[num(id)], c=CORE[q.w], isVerb=c.k==="v";
+  let sentence, opts, correct;
+  if(isVerb){
+    sentence=esc(q.s).replace(/\[(.+?)\]/,"<mark>$1</mark>");
+    opts=c.uses.map(u=>u[1]); correct=q.a;
+  }else{
+    sentence=esc(q.s).replace("___",'<span class="blank"></span>');
+    opts=shuffle(q.c); correct=opts.indexOf(q.w);
+  }
+  app.innerHTML=header(sess,id)+`
   <div class="panel">
-    <div class="stat"><div class="n">${sess.ok} / ${sess.ids.length}</div><div class="l">正解数</div></div>
+    <div class="note plain">${isVerb?"この文の<b>"+esc(q.w)+"</b>の意味は？":"空欄に入る前置詞は？"}</div>
+    <div class="q en">${sentence}</div>
+    ${speakBtn("sp","文を聞く")}
+    <div class="choices">${opts.map((o,k)=>`<button class="ch${isVerb?"":" en"}" data-k="${k}"><span class="k">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+    <button class="skip" id="skip">わからない</button>
+    <div id="after" class="after"></div>
+  </div>`;
+  const full=q.s.replace(/\[(.+?)\]/,"$1").replace("___",q.w);
+  if($("sp"))$("sp").onclick=()=>say(full,0.9);
+  const done=sel=>{
+    const ok=sel===correct; markChoices(sel,correct);
+    const hi=isVerb?q.a:-1;
+    finish(sess,id,ok,`<b>${esc(q.w)}</b>（${esc(c.core)}）　${esc(full)}`,
+      `<div class="result ${ok?"ok":"ng"}"><div class="h">${ok?"正解":sel<0?"わからない":"不正解"}</div>
+       <div>${isVerb?`この ${esc(q.w)} は「${esc(c.uses[q.a][1])}」。コアの「${esc(c.core)}」から：${esc(c.uses[q.a][2])}。`:`正解は <b class="en">${esc(q.w)}</b>。コアは「${esc(c.core)}」。`}</div></div>
+       ${coreCard(q.w,hi)}`);
+  };
+  document.querySelectorAll(".ch").forEach(b=>b.onclick=()=>done(+b.dataset.k));
+  $("skip").onclick=()=>done(-1);
+}
+
+// ---------- コアの図鑑 ----------
+function zukan(w){
+  stopAll();
+  const verbs=Object.keys(CORE).filter(k=>CORE[k].k==="v"), preps=Object.keys(CORE).filter(k=>CORE[k].k==="p");
+  const chips=list=>`<div class="chips">${list.map(k=>`<button class="chipbtn en${k===w?" on":""}" data-word="${k}">${esc(k)}</button>`).join("")}</div>`;
+  app.innerHTML=`
+  <div class="top"><span class="tag">コアの図鑑</span><button class="btn ghost small" id="quit">ホーム</button></div>
+  <div class="panel">
+    <div class="tag">基本動詞</div>${chips(verbs)}
+    <div class="tag">前置詞</div>${chips(preps)}
+  </div>
+  ${w?coreCard(w,-1)+speakBtn("sp","使い方を聞く"):`<p class="note">語を選ぶと、核の意味の図と、主な使い方が出ます。使い方はどれも、核の意味から説明できます。</p>`}`;
+  $("quit").onclick=home;
+  document.querySelectorAll(".chipbtn").forEach(b=>b.onclick=()=>zukan(b.dataset.word));
+  if(w&&$("sp"))$("sp").onclick=()=>say(CORE[w].uses.map(u=>u[0]),0.9);
+}
+
+// ---------- 結果 ----------
+function summary(sess){
+  stopAll();
+  app.innerHTML=`
+  <div class="top"><span class="tag">${MODE_NAME[sess.mode]} · 結果</span></div>
+  <div class="panel">
+    <div class="stat"><div class="n">${sess.ok} / ${sess.ids.length}</div><div class="l">${sess.mode==="v"?"「覚えた」の数":"正解数"}</div></div>
     ${sess.miss.length?`<div><div class="tag mb">復習に回した問題</div><ul class="list">${sess.miss.map(m=>`<li>${m}</li>`).join("")}</ul></div>`:`<p class="plain">全問正解です。</p>`}
     <div class="row"><button class="btn" id="again">もう10問</button><button class="btn ghost" id="home">ホーム</button></div>
   </div>`;
-  document.getElementById("again").onclick=()=>run(sess.mode);
-  document.getElementById("home").onclick=home;
+  $("again").onclick=()=>run(sess.mode);
+  $("home").onclick=home;
 }
 
 home();
