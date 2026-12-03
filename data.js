@@ -137,55 +137,8 @@ const VOCAB=[
 ["transfer","異動する・乗り換える",0,"She was transferred to the Paris office.","彼女はパリ事務所へ異動になった。"]
 ];
 
-// Part 5：q の「___」が空欄。t は分類（弱点の集計に使う）
-// 公式の出題に寄せて、文法（品詞・動詞の形など）と語彙（同じ品詞の単語から選ぶ）の両方を入れている
-const P5=[
-{q:"The new software will help employees complete their tasks more ___.",c:["efficient","efficiency","efficiently","more efficient"],a:2,t:"品詞",e:"動詞 complete を修飾するので副詞。more の後ろでも形は副詞のまま。"},
-{q:"Ms. Tanaka was ___ for organizing the annual sales conference.",c:["responsible","responsibly","responsibility","responsibilities"],a:0,t:"品詞",e:"be responsible for 〜（〜に責任がある）。be動詞の後ろは形容詞。"},
-{q:"All applicants must submit their forms ___ Friday.",c:["by","until","since","during"],a:0,t:"前置詞",e:"「〜までに」の期限は by。until は「〜までずっと」の継続。"},
-{q:"___ the heavy rain, the outdoor event was held as scheduled.",c:["Although","Despite","Because","However"],a:1,t:"前置詞と接続詞",e:"後ろが名詞（the heavy rain）だけなので前置詞 Despite。Although は後ろに S+V が来る。"},
-{q:"___ the weather was bad, the event was held as scheduled.",c:["Despite","Although","Due to","Nevertheless"],a:1,t:"前置詞と接続詞",e:"後ろが S+V（the weather was）なので接続詞 Although。"},
-{q:"The report ___ by the accounting team last week.",c:["reviewed","was reviewed","has reviewed","reviewing"],a:1,t:"態・時制",e:"レポートは「確認される」側で受動態。last week があるので過去形。"},
-{q:"Mr. Lee has worked at the company ___ 2019.",c:["for","since","from","at"],a:1,t:"前置詞",e:"現在完了＋起点（2019年から）は since。for は期間（for five years）。"},
-{q:"Please contact ___ if you have any questions about the schedule.",c:["I","my","me","mine"],a:2,t:"代名詞",e:"動詞 contact の目的語なので目的格 me。"},
-{q:"The staff members finished the project by ___.",c:["they","their","them","themselves"],a:3,t:"代名詞",e:"by oneself で「自分たちだけで」。"},
-{q:"The company's profits increased ___ last year.",c:["significant","significantly","significance","signify"],a:1,t:"品詞",e:"動詞 increased を修飾するので副詞。"},
-{q:"We received many ___ from customers about the new product.",c:["inquire","inquiries","inquiring","inquired"],a:1,t:"品詞",e:"many の後ろは可算名詞の複数形。"},
-{q:"The museum will be closed ___ renovations.",c:["because","due to","since","so that"],a:1,t:"前置詞と接続詞",e:"後ろが名詞（renovations）なので前置詞 due to。because は接続詞。"},
-{q:"Employees ___ to attend the safety training next Monday.",c:["require","are required","requiring","have required"],a:1,t:"態・時制",e:"be required to do で「〜するよう求められる」。社員は求められる側。"},
-{q:"The hotel offers ___ breakfast to all guests.",c:["complimentary","complimenting","compliment","complimentarily"],a:0,t:"品詞",e:"名詞 breakfast を修飾するので形容詞。complimentary＝無料の。"},
-{q:"For more details, please refer to the ___ brochure.",c:["enclose","enclosed","enclosing","enclosure"],a:1,t:"分詞",e:"パンフレットは「同封された」側なので過去分詞 enclosed。"},
-{q:"The meeting has been ___ until next Thursday.",c:["postponed","postponing","postpone","postponement"],a:0,t:"態・時制",e:"has been ＋過去分詞で現在完了の受動態。会議は延期される側。"},
-{q:"___ you have finished the survey, please return it to the front desk.",c:["Once","During","Despite","Because of"],a:0,t:"前置詞と接続詞",e:"後ろが S+V なので接続詞。Once＝〜したらすぐ。ほかの3つは前置詞。"},
-{q:"The price of the tickets ___ tax.",c:["include","includes","including","inclusion"],a:1,t:"主語と動詞の一致",e:"主語は The price（単数）。of the tickets に惑わされない。"},
-{q:"Neither the manager ___ her assistant was available.",c:["or","and","nor","but"],a:2,t:"語法",e:"neither A nor B で「AもBも〜ない」。"},
-{q:"The conference room is large ___ to hold 100 people.",c:["too","so","enough","very"],a:2,t:"語法",e:"形容詞＋enough to do で「〜するのに十分…」。enough は形容詞の後ろに置く。"},
-{q:"Customers can return items ___ 30 days of purchase.",c:["within","between","among","along"],a:0,t:"前置詞",e:"within 30 days で「30日以内に」。"},
-{q:"The store is open ___ 9 A.M. to 6 P.M.",c:["from","at","by","since"],a:0,t:"前置詞",e:"from A to B で「AからBまで」。"},
-{q:"Mr. Brown, ___ joined the company last month, will lead the project.",c:["who","which","whose","whom"],a:0,t:"関係詞",e:"人が先行詞で、後ろに主語が欠けている（___ joined）ので主格 who。"},
-{q:"The ___ of the new policy will take place in April.",c:["implement","implementation","implemented","implements"],a:1,t:"品詞",e:"the ___ of の形は名詞。implementation＝実施。"},
-{q:"Please read the instructions ___ before using the machine.",c:["careful","carefully","care","caring"],a:1,t:"品詞",e:"動詞 read を修飾するので副詞。"},
-{q:"The sales team ___ its target for three consecutive months.",c:["has exceeded","exceeding","to exceed","exceed"],a:0,t:"態・時制",e:"文に動詞がないので述語が必要。主語 team は its で受けているので単数扱い、exceed は不可。"},
-{q:"Our company is looking for a ___ person to manage the new office.",c:["rely","reliable","reliably","reliance"],a:1,t:"品詞",e:"名詞 person を修飾するので形容詞。"},
-{q:"The shipment arrived two days ___ than expected.",c:["early","earliest","earlier","earliness"],a:2,t:"比較",e:"than があるので比較級。"},
-{q:"Visitors must sign in at the reception desk ___ entering the building.",c:["before","because","although","so"],a:0,t:"前置詞と接続詞",e:"before は前置詞としても使えるので、後ろに動名詞 entering が置ける。ほかは接続詞。"},
-{q:"The manager will ___ the proposal and make a decision next week.",c:["review","reviews","reviewed","reviewing"],a:0,t:"態・時制",e:"助動詞 will の後ろは動詞の原形。"},
-{q:"Each of the participants ___ a certificate.",c:["receive","receives","receiving","have received"],a:1,t:"主語と動詞の一致",e:"Each of 〜 は単数扱い。"},
-{q:"The workshop was ___ informative that many people asked for another session.",c:["such","so","too","very"],a:1,t:"語法",e:"so ＋形容詞＋that で「とても〜なので…」。such の後ろは名詞句。"},
-// 語彙問題（選択肢がすべて同じ品詞。意味と語法で選ぶ）
-{q:"Please ___ the attached form and return it by Friday.",c:["complete","attend","appear","arrive"],a:0,t:"語彙",e:"complete a form＝用紙に記入する。attend は「出席する」、appear と arrive は目的語をとらない。"},
-{q:"The company plans to ___ its operations into Asia next year.",c:["expand","remain","belong","consist"],a:0,t:"語彙",e:"expand A into B＝AをBへ拡大する。ほかの3つは目的語をとらない。"},
-{q:"Customers who are not ___ with their purchase may return it within 30 days.",c:["satisfied","located","eligible","capable"],a:0,t:"語彙",e:"be satisfied with＝〜に満足している。eligible は for、capable は of と組む。"},
-{q:"The ___ for the marketing position is March 31.",c:["deadline","receipt","venue","supplier"],a:0,t:"語彙",e:"応募の「締め切り」。"},
-{q:"All employees must ___ with the new safety regulations.",c:["comply","obey","observe","respect"],a:0,t:"語彙",e:"comply with＝〜に従う。obey・observe・respect は with を使わず、直接目的語をとる。"},
-{q:"The hotel is ___ located near the main train station.",c:["conveniently","approximately","frequently","previously"],a:0,t:"語彙",e:"conveniently located＝便利な場所にある。決まった組み合わせ。"},
-{q:"Ms. Green was ___ to the position of sales director last month.",c:["promoted","retired","reminded","required"],a:0,t:"語彙",e:"be promoted to＝〜に昇進する。"},
-{q:"Please keep your ___ in case you need a refund.",c:["receipt","résumé","agenda","itinerary"],a:0,t:"語彙",e:"返金に必要なのは領収書（receipt）。"},
-{q:"The new model is more ___ than the previous one, using 30 percent less energy.",c:["efficient","temporary","mandatory","previous"],a:0,t:"語彙",e:"エネルギーが30%少ない＝効率的（efficient）。"},
-{q:"Because of the storm, the flight was ___ for two hours.",c:["delayed","expanded","attached","approved"],a:0,t:"語彙",e:"嵐のため2時間「遅れた」。"},
-{q:"The workshop is open to all staff, but space is ___ to 20 people.",c:["limited","occupied","equipped","informed"],a:0,t:"語彙",e:"be limited to＝〜に限られる。"},
-{q:"Mr. Sato will ___ the client at the airport and drive her to the hotel.",c:["meet","arrive","depart","wait"],a:0,t:"語彙",e:"meet＝出迎える。arrive・depart・wait は直接目的語をとらない（wait for なら可）。"}
-];
+// Part 5：ジャンルごとの問題は p5/*.js にある（各100問）。各ファイルが P5BANK に追加する
+const P5BANK=[];
 
 // Part 2：q を読み上げ → (A)(B)(C) を読み上げ。g は質問の型（弱点の集計に使う）
 const P2=[

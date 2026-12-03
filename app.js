@@ -16,7 +16,12 @@ function streak(){let n=0;const d=new Date();if(!S.days[keyOf(d)])d.setDate(d.ge
 
 // ---------- 問題のID ----------
 const VMAP={}; VOCAB.forEach(v=>VMAP["v:"+v[0]]=v);
-const VID=Object.keys(VMAP), P5ID=P5.map((_,i)=>"p5:"+i), P2ID=P2.map((_,i)=>"p2:"+i), CID=CQ.map((_,i)=>"c:"+i);
+// Part 5：ジャンル別ファイル（p5/*.js）から組み立てる。データでは選択肢の先頭が正解（表示のときに並べ替える）
+// ID は「p5:ジャンル:番号」。問題をファイルの末尾に足していけば、今までの記録はずれない
+const P5GENRES=P5BANK.map(g=>g.t);
+const P5MAP={};
+P5BANK.forEach(g=>g.items.forEach((it,n)=>{P5MAP["p5:"+g.t+":"+n]={q:it[0],c:it[1],e:it[2],t:g.t};}));
+const VID=Object.keys(VMAP), P5ID=Object.keys(P5MAP), P2ID=P2.map((_,i)=>"p2:"+i), CID=CQ.map((_,i)=>"c:"+i);
 const ALL=[...VID,...P5ID,...P2ID,...CID];
 const kind=id=>id.slice(0,id.indexOf(":"));
 const num=id=>+id.slice(id.indexOf(":")+1);
@@ -25,10 +30,17 @@ const num=id=>+id.slice(id.indexOf(":")+1);
 function cat(id){
   const k=kind(id);
   if(k==="v")return "単語・"+(VMAP[id][2]?"Part 1の語":"ビジネスの語");
-  if(k==="p5")return "Part 5・"+P5[num(id)].t;
+  if(k==="p5")return "Part 5・"+P5MAP[id].t;
   if(k==="p2")return "Part 2・"+P2[num(id)].g;
   return "コア・"+CQ[num(id)].w;
 }
+// もう存在しない問題・分類の記録を片づける（問題の作り直しで古いIDが残るため）
+(function cleanup(){
+  const ids=new Set(ALL), cats=new Set(ALL.map(cat));
+  Object.keys(S.srs).forEach(id=>{if(!ids.has(id))delete S.srs[id];});
+  Object.keys(S.hist).forEach(c=>{if(!cats.has(c))delete S.hist[c];});
+  save();
+})();
 
 // ---------- 復習の間隔と記録 ----------
 // q：0＝だめ／不正解、1＝あいまい、2＝覚えた／正解
@@ -148,27 +160,59 @@ function home(){
   <div class="modes">
     <button class="mode" id="m-v"><b>単語</b><span>例文付き。思い出してから答えを見て、3段階で自己評価</span><em>${chip(VID)}</em></button>
     <button class="mode" id="m-c"><b>コアイメージ</b><span>take・get・on・by などを、図の「核の意味」から解く</span><em>${chip(CID)}</em></button>
-    <button class="mode" id="m-5"><b>Part 5 スピード</b><span>1問20秒以内。平均 ${avg} 秒（直近30問）</span><em>${chip(P5ID)}</em></button>
+    <button class="mode" id="m-5"><b>Part 5 スピード</b><span>10ジャンル×100問。1問20秒以内。平均 ${avg} 秒（直近30問）</span><em>${chip(P5ID)}</em></button>
     <button class="mode" id="m-2"><b>Part 2 応答</b><span>音声を聞いて、自然な応答を3択から選ぶ</span><em>${chip(P2ID)}</em></button>
     <button class="mode" id="m-z"><b>コアの図鑑</b><span>基本動詞12語と前置詞10語の、図と使い方の一覧</span></button>
   </div>
   <p class="note">1回10問です。間違えた問題は10分後に、正解した問題は1→3→7→14→30日後に、もう一度出ます。記録はこの端末のブラウザの中だけに保存されます。${canSpeak?"":"<br>この環境では音声読み上げが使えません。"}</p>`;
   setWidths();
   $("m-v").onclick=()=>run("v"); $("m-c").onclick=()=>run("c");
-  $("m-5").onclick=()=>run("p5"); $("m-2").onclick=()=>run("p2");
+  $("m-5").onclick=()=>p5menu(); $("m-2").onclick=()=>run("p2");
   $("m-z").onclick=()=>zukan();
   if($("m-w"))$("m-w").onclick=()=>run("w");
 }
 
+// ---------- Part 5 のジャンル選び ----------
+function p5menu(){
+  stopAll();
+  const rows=P5GENRES.map((g,i)=>{
+    const ids=P5ID.filter(id=>P5MAP[id].t===g);
+    const h=S.hist["Part 5・"+g]||[];
+    const acc=h.length?Math.round(h.reduce((a,b)=>a+b,0)/h.length*100):null;
+    const done=ids.filter(id=>S.srs[id]).length;
+    const d=dueCount(ids);
+    return `<button class="genre" data-g="${i}">
+      <b>${esc(g)}</b>
+      <span class="gacc${acc===null?" none":acc<80?" low":""}">${acc===null?"—":acc+"%"}</span>
+      <small>${done} / ${ids.length} 問に挑戦${d?`・復習 ${d}`:""}</small>
+      <div class="bar"><i data-w="${Math.round(done/ids.length*100)}"></i></div>
+    </button>`;
+  }).join("");
+  app.innerHTML=`
+  <div class="top"><span class="tag">Part 5 スピード</span><button class="btn ghost small" id="quit">ホーム</button></div>
+  <button class="btn" id="all">全ジャンルから10問</button>
+  <div class="panel">
+    <div class="tag">ジャンルを選ぶ（右の数字は直近20問の正答率）</div>
+    <div class="genres">${rows}</div>
+  </div>
+  <p class="note">どのジャンルも、復習の時期が来た問題 → まだ解いていない問題 の順に出ます。選択肢の並びは毎回変わります。</p>`;
+  setWidths();
+  $("quit").onclick=home;
+  $("all").onclick=()=>run("p5");
+  document.querySelectorAll(".genre").forEach(b=>b.onclick=()=>run("p5",P5GENRES[+b.dataset.g]));
+}
+
 // ---------- セッション ----------
-function run(mode){
-  const src={v:VID,p5:P5ID,p2:P2ID,c:CID}[mode];
+function run(mode,genre){
+  let src={v:VID,p5:P5ID,p2:P2ID,c:CID}[mode];
+  if(mode==="p5"&&genre)src=P5ID.filter(id=>P5MAP[id].t===genre);
   const ids=mode==="w"?pick(weakIds(),10):pick(src,10);
   if(!ids.length)return home();
-  show({mode,ids,i:0,ok:0,miss:[]});
+  show({mode,genre,ids,i:0,ok:0,miss:[]});
 }
 function header(sess,id){
-  return `<div class="top"><span class="tag">${MODE_NAME[sess.mode]}${sess.mode==="w"?" · "+LABEL[kind(id)]:""} · ${sess.i+1} / ${sess.ids.length}</span><button class="btn ghost small" id="quit">やめる</button></div>`;
+  const sub=sess.mode==="w"?" · "+LABEL[kind(id)]:(sess.genre?" · "+esc(sess.genre):"");
+  return `<div class="top"><span class="tag">${MODE_NAME[sess.mode]}${sub} · ${sess.i+1} / ${sess.ids.length}</span><button class="btn ghost small" id="quit">やめる</button></div>`;
 }
 function show(sess){
   stopAll();
@@ -229,7 +273,10 @@ function vocabQ(sess,id){
 // Part 5：1問20秒
 const LIMIT=20;
 function p5Q(sess,id){
-  const p=P5[num(id)];
+  const src=P5MAP[id];
+  // データでは先頭が正解。毎回並べ替えて、正解の位置を覚えてしまわないようにする
+  const order=shuffle([0,1,2,3]);
+  const p={q:src.q,t:src.t,e:src.e,c:order.map(k=>src.c[k]),a:order.indexOf(0)};
   const sent=esc(p.q).replace("___",'<span class="blank"></span>');
   app.innerHTML=header(sess,id)+`
   <div class="panel">
@@ -352,7 +399,7 @@ function summary(sess){
     ${sess.miss.length?`<div><div class="tag mb">復習に回した問題</div><ul class="list">${sess.miss.map(m=>`<li>${m}</li>`).join("")}</ul></div>`:`<p class="plain">全問正解です。</p>`}
     <div class="row"><button class="btn" id="again">もう10問</button><button class="btn ghost" id="home">ホーム</button></div>
   </div>`;
-  $("again").onclick=()=>run(sess.mode);
+  $("again").onclick=()=>run(sess.mode,sess.genre);
   $("home").onclick=home;
 }
 
