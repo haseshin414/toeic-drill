@@ -234,6 +234,12 @@ run:{k:"v",core:"途切れずに動き続ける",uses:[
  ["run a bakery","経営する","事業を止めずに動かし続ける"],
  ["The bus runs every 20 minutes.","運行する・作動する","乗り物や機械が動き続ける"],
  ["run out of paper","切らす","使い続けて最後まで行き着く"]]},
+save:{k:"v",core:"失われないようにする（反対は lose）",uses:[
+ ["save a file","保存する","データが消えないようにする"],
+ ["save money","節約する・貯める","お金が減らないようにする"],
+ ["save a life","助ける・救う","命が失われないようにする"],
+ ["save time","（時間・手間を）省く","時間を無駄に失わないようにする"],
+ ["save your energy","温存する・取っておく","体力を今は使わず失わないようにする"]]},
 on:{k:"p",core:"接している（面にくっつく）",uses:[
  ["on the wall","壁に","壁の面にくっついている"],
  ["on Monday","月曜日に","日付という面の上に乗る"],
@@ -346,5 +352,10 @@ const CQ=[
 {w:"to",s:"Please send the invoice ___ the client by email.",c:["to","at","on","through"]},
 {w:"in",s:"Ms. Park is ___ charge of the hiring process.",c:["in","on","at","by"]},
 {w:"in",s:"The repairs will be finished ___ two weeks.",c:["in","at","on","since"]},
-{w:"with",s:"Please fill out the form ___ a black pen.",c:["with","by","at","for"]}
+{w:"with",s:"Please fill out the form ___ a black pen.",c:["with","by","at","for"]},
+{w:"save",s:"Don't forget to [save] the file before closing it.",a:0},
+{w:"save",s:"Buying in bulk can [save] the company money.",a:1},
+{w:"save",s:"The quick response of the staff [saved] the man's life.",a:2},
+{w:"save",s:"The new software will [save] employees a lot of time.",a:3},
+{w:"save",s:"Please [save] some energy for tomorrow's long hike.",a:4}
 ];
