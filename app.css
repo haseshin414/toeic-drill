@@ -137,3 +137,10 @@ mark{background:var(--accent-soft);color:inherit;padding:0 .2em;border-radius:4p
 .gacc{grid-row:1/3;grid-column:2;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ok)}
 .gacc.low{color:var(--ng)}
 .gacc.none{color:var(--muted)}
+.genre.off{cursor:default;opacity:.55}
+.dgx{border-top:1px solid var(--line);padding-top:8px}
+.vs{border-top:1px solid var(--line);padding-top:8px}
+.vs ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.vs li{display:flex;flex-direction:column;gap:2px;font-size:.9rem}
+.vsnote{margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--accent-soft);font-size:.9rem}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

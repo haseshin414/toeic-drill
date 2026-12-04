@@ -21,7 +21,14 @@ const VMAP={}; VOCAB.forEach(v=>VMAP["v:"+v[0]]=v);
 const P5GENRES=P5BANK.map(g=>g.t);
 const P5MAP={};
 P5BANK.forEach(g=>g.items.forEach((it,n)=>{P5MAP["p5:"+g.t+":"+n]={q:it[0],c:it[1],e:it[2],t:g.t};}));
-const VID=Object.keys(VMAP), P5ID=Object.keys(P5MAP), P2ID=P2.map((_,i)=>"p2:"+i), CID=CQ.map((_,i)=>"c:"+i);
+// コアイメージ：グループ別ファイル（core/*.js）から組み立てる。ID は「c:語:その語の何問目」
+const CORE={}, CQMAP={}, CGROUPS=CBANK.map(g=>g.g);
+CBANK.forEach(g=>{
+  Object.entries(g.words).forEach(([w,d])=>{CORE[w]=Object.assign({k:g.k,g:g.g},d);});
+  const cnt={};
+  g.qs.forEach(q=>{const n=cnt[q.w]||0; cnt[q.w]=n+1; CQMAP["c:"+q.w+":"+n]=Object.assign({g:g.g},q);});
+});
+const VID=Object.keys(VMAP), P5ID=Object.keys(P5MAP), P2ID=P2.map((_,i)=>"p2:"+i), CID=Object.keys(CQMAP);
 const ALL=[...VID,...P5ID,...P2ID,...CID];
 const kind=id=>id.slice(0,id.indexOf(":"));
 const num=id=>+id.slice(id.indexOf(":")+1);
@@ -32,7 +39,7 @@ function cat(id){
   if(k==="v")return "単語・"+(VMAP[id][2]?"Part 1の語":"ビジネスの語");
   if(k==="p5")return "Part 5・"+P5MAP[id].t;
   if(k==="p2")return "Part 2・"+P2[num(id)].g;
-  return "コア・"+CQ[num(id)].w;
+  return "コア・"+CQMAP[id].w;
 }
 // もう存在しない問題・分類の記録を片づける（問題の作り直しで古いIDが残るため）
 (function cleanup(){
@@ -93,6 +100,7 @@ const CIR=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
 const REC=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" class="${c}"/>`;
 const LIN=(x1,y1,x2,y2,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"/>`;
 const ME=(x,y,s)=>CIR(x,y,15,"d-me")+T(x,y+32,s||"自分");
+const TL=()=>LIN(20,70,220,70,"d-line");
 const DG={
  take: ME(50,52)+REC(170,38,28,28,"d-acc")+ARW("M168,48 Q120,8 72,44")+T(184,90,"物・時間・仕事"),
  get:  CIR(55,52,16,"d-me")+T(55,92,"持っていない")+ARW("M78,52 L158,52")+CIR(185,52,16,"d-acc")+T(185,92,"持っている／なる"),
@@ -108,7 +116,7 @@ const DG={
  run:  ARW("M85,38 A45,24 0 1 1 78,70","")+CIR(120,54,6,"d-acc")+T(120,108,"止まらず動き続ける"),
  save: CIR(73,55,30,"d-zone")+REC(58,40,30,30,"d-acc")+ARW("M108,55 L200,55","d-dash")+LIN(150,34,150,76,"d-hl")+T(190,32,"lose（失う）")+T(120,108,"失われる方へ行かせない"),
  on:   LIN(30,82,210,82,"d-line")+REC(100,52,40,30,"d-acc")+LIN(100,82,140,82,"d-hl")+T(120,106,"面に接している"),
- in:   REC(70,22,100,72,"d-box")+REC(106,50,28,26,"d-acc")+T(120,112,"囲いの中"),
+ in:   REC(60,16,120,76,"d-box")+REC(106,46,28,26,"d-acc")+T(120,110,"枠（範囲）の中"),
  at:   LIN(24,72,216,72,"d-line")+ARW("M120,20 L120,58")+CIR(120,72,7,"d-acc")+T(120,98,"一点"),
  over: REC(100,64,40,30,"d-acc")+ARW("M40,96 Q120,-10 200,96")+T(120,114,"上を越える・覆う"),
  through: LIN(80,36,160,36,"d-line")+LIN(80,78,160,78,"d-line")+ARW("M24,57 L214,57")+T(120,104,"中を通り抜ける"),
@@ -116,10 +124,42 @@ const DG={
  for:  ARW("M30,55 L162,55","d-dash")+CIR(186,55,15,"d-me")+T(110,96,"向かう先（届いたかは問わない）"),
  to:   ARW("M30,55 L166,55")+CIR(186,55,15,"d-acc")+T(120,96,"到達点（届く）"),
  from: CIR(48,55,13,"d-acc")+T(48,92,"起点")+ARW("M68,55 L212,55"),
- with: CIR(96,55,17,"d-acc")+CIR(146,55,17,"d-acc")+LIN(113,55,129,55,"d-hl")+T(121,98,"一緒に・伴って")
+ with: CIR(96,55,17,"d-acc")+CIR(146,55,17,"d-acc")+LIN(113,55,129,55,"d-hl")+T(121,98,"一緒に・伴って"),
+ until:TL()+REC(30,62,140,16,"d-acc")+LIN(170,40,170,92,"d-hl")+T(170,32,"その時点")+T(100,108,"そこまでずっと続く"),
+ during:REC(40,34,160,44,"d-soft")+T(120,60,"出来事・期間（会議・夏）")+ARW("M44,92 L196,92","d-thin")+T(120,112,"その間（ずっと／どこかで）"),
+ since:TL()+CIR(50,70,7,"d-acc")+T(50,96,"起点")+ARW("M60,70 L188,70")+LIN(198,50,198,90,"d-line")+T(198,104,"今")+T(120,36,"起点から今までずっと"),
+ within:REC(40,22,160,64,"d-box")+CIR(80,56,6,"d-acc")+CIR(120,46,6,"d-acc")+CIR(160,64,6,"d-acc")+T(120,108,"枠の内側（はみ出さない）"),
+ toward:ARW("M30,55 L150,55")+CIR(196,55,15,"d-me")+T(196,90,"目標")+T(100,112,"その方向へ（着くかは問わない）"),
+ of:   REC(60,26,120,52,"d-soft")+REC(60,26,34,52,"d-acc")+T(77,94,"一部")+T(120,112,"全体とつながった一部"),
+ about:CIR(120,55,8,"d-acc")+[[150,55],[141,76],[120,85],[99,76],[90,55],[99,34],[120,25],[141,34]].map(p=>CIR(p[0],p[1],4,"d-me")).join("")+T(120,112,"中心の周り"),
+ under:LIN(60,36,180,36,"d-line")+LIN(70,36,70,94,"d-line")+LIN(170,36,170,94,"d-line")+REC(104,62,32,32,"d-acc")+T(120,112,"上から覆われた下"),
+ above:LIN(30,82,210,82,"d-line")+T(196,98,"基準")+REC(104,28,32,26,"d-acc")+T(120,114,"基準より上（離れて）"),
+ below:LIN(30,38,210,38,"d-line")+T(196,30,"基準")+REC(104,62,32,26,"d-acc")+T(120,112,"基準より下"),
+ throughout:REC(24,30,192,50,"d-soft")+ARW("M30,55 L208,55")+T(120,104,"端から端まで全部"),
+ across:REC(20,36,200,40,"d-soft")+ARW("M100,104 L100,14")+T(170,60,"面を横切る"),
+ along:LIN(20,72,220,72,"d-line")+ARW("M30,58 L204,58")+T(120,98,"線に沿って"),
+ around:CIR(120,55,12,"d-acc")+ARW("M120,18 A37,37 0 1 1 83,55")+T(120,114,"周りをぐるっと"),
+ into: REC(120,22,96,70,"d-box")+ARW("M20,57 L160,57")+T(168,110,"外から中へ"),
+ out:  REC(24,22,96,70,"d-box")+ARW("M70,57 L214,57")+T(72,110,"中から外へ"),
+ off:  LIN(30,82,140,82,"d-line")+REC(60,54,30,28,"d-soft")+REC(160,24,30,28,"d-acc")+ARW("M96,64 L154,44")+T(120,108,"くっついていたものが離れる"),
+ up:   LIN(40,100,200,100,"d-line")+ARW("M100,96 L100,20")+T(166,52,"上へ・いっぱいまで"),
+ down: LIN(40,100,200,100,"d-line")+ARW("M100,16 L100,90")+T(160,52,"下へ"),
+ between:REC(36,40,36,36,"d-box")+REC(168,40,36,36,"d-box")+CIR(120,58,9,"d-acc")+T(120,104,"2つの間"),
+ among:CIR(120,58,8,"d-acc")+[[80,36],[160,36],[72,70],[168,72],[120,24],[96,90],[146,90]].map(p=>CIR(p[0],p[1],7,"d-me")).join("")+T(120,116,"たくさんの中"),
+ against:LIN(176,16,176,98,"d-line")+REC(140,42,30,30,"d-acc")+ARW("M60,57 L132,57")+T(110,112,"向かい合って押す"),
+ beyond:`<path d="M70,92 Q120,24 170,92" class="d-box"/>`+CIR(34,82,10,"d-me")+CIR(206,82,8,"d-acc")+ARW("M46,72 Q120,-12 196,72","d-dash")+T(120,112,"越えたさらに向こう"),
+ behind:REC(150,40,30,30,"d-acc")+REC(110,24,56,64,"d-soft")+ME(44,50)+T(180,104,"陰（後ろ）"),
+ before:TL()+LIN(150,50,150,90,"d-hl")+T(150,40,"基準")+CIR(90,70,7,"d-acc")+T(90,98,"手前（前）"),
+ after:TL()+LIN(100,50,100,90,"d-hl")+T(100,40,"基準")+CIR(170,70,7,"d-acc")+T(170,98,"あと")
 };
-function diagram(w){
-  return `<svg viewBox="0 0 240 120" class="dg" role="img" aria-label="${esc(w)}のコアイメージ"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-af"/></marker></defs>${DG[w]||""}</svg>`;
+// 時間の使い分けの図（まぎらわしい語どうしを並べて見せる）
+const X_IN=["in ten minutes ＝ 10分後",TL()+CIR(40,70,5,"d-me")+T(34,104,"今")+REC(40,54,140,32,"d-soft")+T(110,46,"10分という枠")+ARW("M180,18 L180,58")+CIR(180,70,7,"d-acc")+T(186,104,"ここ＝10分後")];
+const X_WITHIN=["within ten minutes ＝ 10分以内",TL()+CIR(40,70,5,"d-me")+T(34,104,"今")+REC(40,54,140,32,"d-soft")+T(110,46,"10分という枠")+CIR(80,70,5,"d-acc")+CIR(120,70,5,"d-acc")+CIR(160,70,5,"d-acc")+T(120,104,"枠の中ならいつでも")];
+const X_BY=["by Friday ＝ 金曜までに（1回終わればいい）",TL()+LIN(170,46,170,92,"d-hl")+T(170,38,"金曜（締め切り）")+CIR(100,70,7,"d-acc")+T(96,98,"この前のどこかで1回")];
+const X_UNTIL=["until Friday ＝ 金曜までずっと（続く）",TL()+REC(30,62,140,16,"d-acc")+LIN(170,46,170,92,"d-hl")+T(170,38,"金曜")+T(100,100,"そこまでずっと続く")];
+const DGX={in:[X_IN,X_WITHIN],within:[X_WITHIN,X_IN],by:[X_BY,X_UNTIL],until:[X_UNTIL,X_BY]};
+function diagram(inner){
+  return `<svg viewBox="0 0 240 120" class="dg" role="img" aria-label="コアイメージの図"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-af"/></marker></defs>${inner||""}</svg>`;
 }
 
 // ---------- 画面の部品 ----------
@@ -160,14 +200,14 @@ function home(){
   </div>
   <div class="modes">
     <button class="mode" id="m-v"><b>単語</b><span>例文付き。思い出してから答えを見て、3段階で自己評価</span><em>${chip(VID)}</em></button>
-    <button class="mode" id="m-c"><b>コアイメージ</b><span>take・get・on・by などを、図の「核の意味」から解く</span><em>${chip(CID)}</em></button>
+    <button class="mode" id="m-c"><b>コアイメージ</b><span>前置詞 → 基本動詞の順に、図の「核の意味」から使い方を見分ける</span><em>${chip(CID)}</em></button>
     <button class="mode" id="m-5"><b>Part 5 スピード</b><span>10ジャンル×100問。1問20秒以内。平均 ${avg} 秒（直近30問）</span><em>${chip(P5ID)}</em></button>
     <button class="mode" id="m-2"><b>Part 2 応答</b><span>音声を聞いて、自然な応答を3択から選ぶ</span><em>${chip(P2ID)}</em></button>
-    <button class="mode" id="m-z"><b>コアの図鑑</b><span>基本動詞12語と前置詞10語の、図と使い方の一覧</span></button>
+    <button class="mode" id="m-z"><b>コアの図鑑</b><span>前置詞${Object.keys(CORE).filter(w=>CORE[w].k==="p").length}語と基本動詞${Object.keys(CORE).filter(w=>CORE[w].k==="v").length}語の、図・使い方・まぎらわしい語</span></button>
   </div>
   <p class="note">1回10問です。間違えた問題は10分後に、正解した問題は1→3→7→14→30日後に、もう一度出ます。記録はこの端末のブラウザの中だけに保存されます。${canSpeak?"":"<br>この環境では音声読み上げが使えません。"}</p>`;
   setWidths();
-  $("m-v").onclick=()=>run("v"); $("m-c").onclick=()=>run("c");
+  $("m-v").onclick=()=>run("v"); $("m-c").onclick=()=>coremenu();
   $("m-5").onclick=()=>p5menu(); $("m-2").onclick=()=>run("p2");
   $("m-z").onclick=()=>zukan();
   if($("m-w"))$("m-w").onclick=()=>run("w");
@@ -203,10 +243,44 @@ function p5menu(){
   document.querySelectorAll(".genre").forEach(b=>b.onclick=()=>run("p5",P5GENRES[+b.dataset.g]));
 }
 
+// ---------- コアイメージのグループ選び ----------
+// 学ぶ順番：前置詞 → 基本動詞（中学）→ 高校レベル → ビジネス。まだ無いグループは「これから」と出す
+const CORE_PLAN=["前置詞","基本動詞（中学）","動詞（高校・共通テスト）","動詞（高校・地方国立）","動詞（高校・旧帝大）","ビジネスの動詞（TOEIC）"];
+function coremenu(){
+  stopAll();
+  const rows=CORE_PLAN.map((g,i)=>{
+    if(!CGROUPS.includes(g))return `<div class="genre off"><b>${i+1}. ${esc(g)}</b><span class="gacc none">これから</span></div>`;
+    const ids=CID.filter(id=>CQMAP[id].g===g);
+    const words=Object.keys(CORE).filter(w=>CORE[w].g===g);
+    const h=[].concat(...words.map(w=>S.hist["コア・"+w]||[]));
+    const acc=h.length?Math.round(h.reduce((a,b)=>a+b,0)/h.length*100):null;
+    const done=ids.filter(id=>S.srs[id]).length, d=dueCount(ids);
+    return `<button class="genre" data-g="${esc(g)}">
+      <b>${i+1}. ${esc(g)}</b>
+      <span class="gacc${acc===null?" none":acc<80?" low":""}">${acc===null?"—":acc+"%"}</span>
+      <small>${words.length}語・${done} / ${ids.length} 問に挑戦${d?`・復習 ${d}`:""}</small>
+      <div class="bar"><i data-w="${Math.round(done/ids.length*100)}"></i></div>
+    </button>`;
+  }).join("");
+  app.innerHTML=`
+  <div class="top"><span class="tag">コアイメージ</span><button class="btn ghost small" id="quit">ホーム</button></div>
+  <div class="panel">
+    <div class="tag">上から順に進める（右の数字は正答率）</div>
+    <div class="genres">${rows}</div>
+  </div>
+  <button class="btn ghost" id="zk">図鑑で1語ずつ見る・練習する</button>
+  <p class="note">問題は2種類です。「この文の語は、どの使い方？」（核の意味から使い方を見分ける）と、「空欄に入る語は？」（まぎらわしい語と区別する）。</p>`;
+  setWidths();
+  $("quit").onclick=home;
+  $("zk").onclick=()=>zukan();
+  document.querySelectorAll("button.genre").forEach(b=>b.onclick=()=>run("c",b.dataset.g));
+}
+
 // ---------- セッション ----------
 function run(mode,genre){
   let src={v:VID,p5:P5ID,p2:P2ID,c:CID}[mode];
   if(mode==="p5"&&genre)src=P5ID.filter(id=>P5MAP[id].t===genre);
+  if(mode==="c"&&genre)src=genre.startsWith("語:")?CID.filter(id=>CQMAP[id].w===genre.slice(2)):CID.filter(id=>CQMAP[id].g===genre);
   const ids=mode==="w"?pick(weakIds(),10):pick(src,10);
   if(!ids.length)return home();
   show({mode,genre,ids,i:0,ok:0,miss:[]});
@@ -331,43 +405,58 @@ function p2Q(sess,id){
   $("skip").onclick=()=>done(-1);
 }
 
-// コアイメージ：動詞は「この意味は？」、前置詞は「空欄に入るのは？」
+// コアイメージ：「この文の語は、どの使い方？」（{s,a}）と「空欄に入る語は？」（{s,c}、c の先頭が正解）
 function coreCard(w,hi){
-  const c=CORE[w];
+  const c=CORE[w], x=DGX[w]||[];
   return `<div class="card">
     <div class="corehead"><b class="en big">${esc(w)}</b><span class="corecore">${esc(c.core)}</span></div>
-    ${diagram(w)}
+    ${diagram(DG[w])}
     <ul class="uses">${c.uses.map((u,k)=>`<li${k===hi?' class="hi"':""}><b class="en">${esc(u[0])}</b><span>${esc(u[1])}</span><small>→ ${esc(u[2])}</small></li>`).join("")}</ul>
+    ${x.map(d=>`<div class="dgx"><div class="tag">${esc(d[0])}</div>${diagram(d[1])}</div>`).join("")}
+    ${c.vs?`<div class="vs"><div class="tag">まぎらわしい語</div><ul>${c.vs.map(v=>`<li><b class="en">${esc(w)} と ${esc(v[0])}</b><span>${esc(v[1])}</span></li>`).join("")}</ul></div>`:""}
   </div>`;
 }
+// 間違えた語と正解の語の「まぎらわしい語」の説明を探す
+function vsNote(a,b){
+  a=a.toLowerCase(); b=b.toLowerCase();
+  const f=(x,y)=>CORE[x]&&CORE[x].vs&&CORE[x].vs.find(v=>v[0]===y);
+  const v=f(a,b)||f(b,a);
+  return v?`<div class="vsnote"><b class="en">${esc(a)} と ${esc(b)}</b>：${esc(v[1])}</div>`:"";
+}
 function coreQ(sess,id){
-  const q=CQ[num(id)], c=CORE[q.w], isVerb=c.k==="v";
-  let sentence, opts, correct;
-  if(isVerb){
-    sentence=esc(q.s).replace(/\[(.+?)\]/,"<mark>$1</mark>");
-    opts=c.uses.map(u=>u[1]); correct=q.a;
-  }else{
+  const q=CQMAP[id], c=CORE[q.w], blank=!!q.c;
+  let sentence, opts, correct, uses=[];
+  if(blank){
     sentence=esc(q.s).replace("___",'<span class="blank"></span>');
-    opts=shuffle(q.c); correct=opts.indexOf(q.w);
+    opts=shuffle(q.c); correct=opts.indexOf(q.c[0]);
+  }else{
+    sentence=esc(q.s).replace(/\[(.+?)\]/,"<mark>$1</mark>");
+    // 使い方が5つ以上あるときは、正解＋ほか3つを選んで、元の順に並べる
+    uses=c.uses.map((_,k)=>k);
+    if(uses.length>4)uses=[q.a,...shuffle(uses.filter(k=>k!==q.a)).slice(0,3)].sort((a,b)=>a-b);
+    opts=uses.map(k=>c.uses[k][1]); correct=uses.indexOf(q.a);
   }
+  const ask=blank?"空欄に入る語は？":(c.k==="v"?`この文の <b>${esc(q.w)}</b> の意味は？`:`この文の <b>${esc(q.w)}</b> は、どの使い方？`);
   app.innerHTML=header(sess,id)+`
   <div class="panel">
-    <div class="note plain">${isVerb?"この文の<b>"+esc(q.w)+"</b>の意味は？":"空欄に入る前置詞は？"}</div>
+    <div class="note plain">${ask}</div>
     <div class="q en">${sentence}</div>
     ${speakBtn("sp","文を聞く")}
-    <div class="choices">${opts.map((o,k)=>`<button class="ch${isVerb?"":" en"}" data-k="${k}"><span class="k">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+    <div class="choices">${opts.map((o,k)=>`<button class="ch${blank?" en":""}" data-k="${k}"><span class="k">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>
     <button class="skip" id="skip">わからない</button>
     <div id="after" class="after"></div>
   </div>`;
-  const full=q.s.replace(/\[(.+?)\]/,"$1").replace("___",q.w);
+  const ans=blank?q.c[0]:"";
+  const full=q.s.replace(/\[(.+?)\]/,"$1").replace("___",ans);
   if($("sp"))$("sp").onclick=()=>say(full,0.9);
   const done=sel=>{
     const ok=sel===correct; markChoices(sel,correct);
-    const hi=isVerb?q.a:-1;
+    const msg=blank
+      ?`正解は <b class="en">${esc(ans)}</b>。${esc(q.w)} のコアは「${esc(c.core)}」。`+(sel>=0&&!ok?vsNote(opts[sel],ans):"")
+      :`この ${esc(q.w)} は「${esc(c.uses[q.a][1])}」。コアの「${esc(c.core)}」から：${esc(c.uses[q.a][2])}。`;
     finish(sess,id,ok,`<b>${esc(q.w)}</b>（${esc(c.core)}）　${esc(full)}`,
-      `<div class="result ${ok?"ok":"ng"}"><div class="h">${ok?"正解":sel<0?"わからない":"不正解"}</div>
-       <div>${isVerb?`この ${esc(q.w)} は「${esc(c.uses[q.a][1])}」。コアの「${esc(c.core)}」から：${esc(c.uses[q.a][2])}。`:`正解は <b class="en">${esc(q.w)}</b>。コアは「${esc(c.core)}」。`}</div></div>
-       ${coreCard(q.w,hi)}`);
+      `<div class="result ${ok?"ok":"ng"}"><div class="h">${ok?"正解":sel<0?"わからない":"不正解"}</div><div>${msg}</div></div>
+       ${coreCard(q.w,blank?-1:q.a)}`);
   };
   document.querySelectorAll(".ch").forEach(b=>b.onclick=()=>done(+b.dataset.k));
   $("skip").onclick=()=>done(-1);
@@ -376,18 +465,18 @@ function coreQ(sess,id){
 // ---------- コアの図鑑 ----------
 function zukan(w){
   stopAll();
-  const verbs=Object.keys(CORE).filter(k=>CORE[k].k==="v"), preps=Object.keys(CORE).filter(k=>CORE[k].k==="p");
-  const chips=list=>`<div class="chips">${list.map(k=>`<button class="chipbtn en${k===w?" on":""}" data-word="${k}">${esc(k)}</button>`).join("")}</div>`;
+  const chips=list=>`<div class="chips">${list.map(k=>`<button class="chipbtn en${k===w?" on":""}" data-word="${esc(k)}">${esc(k)}</button>`).join("")}</div>`;
+  const groups=CGROUPS.map(g=>`<div class="tag">${esc(g)}</div>${chips(Object.keys(CORE).filter(k=>CORE[k].g===g))}`).join("");
+  const n=w?CID.filter(id=>CQMAP[id].w===w).length:0;
   app.innerHTML=`
   <div class="top"><span class="tag">コアの図鑑</span><button class="btn ghost small" id="quit">ホーム</button></div>
-  <div class="panel">
-    <div class="tag">基本動詞</div>${chips(verbs)}
-    <div class="tag">前置詞</div>${chips(preps)}
-  </div>
-  ${w?coreCard(w,-1)+speakBtn("sp","使い方を聞く"):`<p class="note">語を選ぶと、核の意味の図と、主な使い方が出ます。使い方はどれも、核の意味から説明できます。</p>`}`;
+  <div class="panel">${groups}</div>
+  ${w?coreCard(w,-1)+`<div class="row2">${speakBtn("sp","使い方を聞く")}${n?`<button class="btn small" id="drill">${esc(w)} の問題（${n}問）</button>`:""}</div>`
+     :`<p class="note">語を選ぶと、核の意味の図・主な使い方・まぎらわしい語との違いが出ます。使い方はどれも、核の意味から説明できます。</p>`}`;
   $("quit").onclick=home;
   document.querySelectorAll(".chipbtn").forEach(b=>b.onclick=()=>zukan(b.dataset.word));
   if(w&&$("sp"))$("sp").onclick=()=>say(CORE[w].uses.map(u=>u[0]),0.9);
+  if(w&&$("drill"))$("drill").onclick=()=>run("c","語:"+w);
 }
 
 // ---------- 結果 ----------
