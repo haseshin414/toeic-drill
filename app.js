@@ -200,16 +200,14 @@ function home(){
   </div>
   <div class="modes">
     <button class="mode" id="m-v"><b>単語</b><span>例文付き。思い出してから答えを見て、3段階で自己評価</span><em>${chip(VID)}</em></button>
-    <button class="mode" id="m-c"><b>コアイメージ</b><span>前置詞 → 基本動詞の順に、図の「核の意味」から使い方を見分ける</span><em>${chip(CID)}</em></button>
+    <button class="mode" id="m-c"><b>コアイメージ</b><span>前置詞 → 基本動詞の順に。図鑑で図と使い方を見て、問題で確かめる</span><em>${chip(CID)}</em></button>
     <button class="mode" id="m-5"><b>Part 5 スピード</b><span>10ジャンル×100問。1問20秒以内。平均 ${avg} 秒（直近30問）</span><em>${chip(P5ID)}</em></button>
     <button class="mode" id="m-2"><b>Part 2 応答</b><span>音声を聞いて、自然な応答を3択から選ぶ</span><em>${chip(P2ID)}</em></button>
-    <button class="mode" id="m-z"><b>コアの図鑑</b><span>前置詞${Object.keys(CORE).filter(w=>CORE[w].k==="p").length}語と基本動詞${Object.keys(CORE).filter(w=>CORE[w].k==="v").length}語の、図・使い方・まぎらわしい語</span></button>
   </div>
   <p class="note">1回10問です。間違えた問題は10分後に、正解した問題は1→3→7→14→30日後に、もう一度出ます。記録はこの端末のブラウザの中だけに保存されます。${canSpeak?"":"<br>この環境では音声読み上げが使えません。"}</p>`;
   setWidths();
   $("m-v").onclick=()=>run("v"); $("m-c").onclick=()=>coremenu();
   $("m-5").onclick=()=>p5menu(); $("m-2").onclick=()=>run("p2");
-  $("m-z").onclick=()=>zukan();
   if($("m-w"))$("m-w").onclick=()=>run("w");
 }
 
@@ -265,15 +263,13 @@ function coremenu(){
   app.innerHTML=`
   <div class="top"><span class="tag">コアイメージ</span><button class="btn ghost small" id="quit">ホーム</button></div>
   <div class="panel">
-    <div class="tag">上から順に進める（右の数字は正答率）</div>
+    <div class="tag">上から順に進める。選ぶと、その図鑑と問題が出ます（右の数字は正答率）</div>
     <div class="genres">${rows}</div>
   </div>
-  <button class="btn ghost" id="zk">図鑑で1語ずつ見る・練習する</button>
   <p class="note">問題は2種類です。「この文の語は、どの使い方？」（核の意味から使い方を見分ける）と、「空欄に入る語は？」（まぎらわしい語と区別する）。</p>`;
   setWidths();
   $("quit").onclick=home;
-  $("zk").onclick=()=>zukan();
-  document.querySelectorAll("button.genre").forEach(b=>b.onclick=()=>run("c",b.dataset.g));
+  document.querySelectorAll("button.genre").forEach(b=>b.onclick=()=>coregroup(b.dataset.g));
 }
 
 // ---------- セッション ----------
@@ -462,21 +458,42 @@ function coreQ(sess,id){
   $("skip").onclick=()=>done(-1);
 }
 
-// ---------- コアの図鑑 ----------
-function zukan(w){
+// ---------- コアイメージのグループの中（＝図鑑）と、1語のページ ----------
+// グループ選び → 語の一覧（図鑑）→ 1語の図・使い方・問題、の順につながる
+const wordAcc=w=>{const h=S.hist["コア・"+w]||[];return h.length?Math.round(h.reduce((a,b)=>a+b,0)/h.length*100):null};
+function coregroup(g){
   stopAll();
-  const chips=list=>`<div class="chips">${list.map(k=>`<button class="chipbtn en${k===w?" on":""}" data-word="${esc(k)}">${esc(k)}</button>`).join("")}</div>`;
-  const groups=CGROUPS.map(g=>`<div class="tag">${esc(g)}</div>${chips(Object.keys(CORE).filter(k=>CORE[k].g===g))}`).join("");
-  const n=w?CID.filter(id=>CQMAP[id].w===w).length:0;
+  const words=Object.keys(CORE).filter(w=>CORE[w].g===g);
+  const ids=CID.filter(id=>CQMAP[id].g===g);
+  const chips=words.map(w=>{const a=wordAcc(w);
+    return `<button class="chipbtn en" data-word="${esc(w)}">${esc(w)}${a===null?"":`<small class="wacc${a<80?" low":""}">${a}%</small>`}</button>`;}).join("");
   app.innerHTML=`
-  <div class="top"><span class="tag">コアの図鑑</span><button class="btn ghost small" id="quit">ホーム</button></div>
-  <div class="panel">${groups}</div>
-  ${w?coreCard(w,-1)+`<div class="row2">${speakBtn("sp","使い方を聞く")}${n?`<button class="btn small" id="drill">${esc(w)} の問題（${n}問）</button>`:""}</div>`
-     :`<p class="note">語を選ぶと、核の意味の図・主な使い方・まぎらわしい語との違いが出ます。使い方はどれも、核の意味から説明できます。</p>`}`;
-  $("quit").onclick=home;
-  document.querySelectorAll(".chipbtn").forEach(b=>b.onclick=()=>zukan(b.dataset.word));
-  if(w&&$("sp"))$("sp").onclick=()=>say(CORE[w].uses.map(u=>u[0]),0.9);
-  if(w&&$("drill"))$("drill").onclick=()=>run("c","語:"+w);
+  <div class="top"><span class="tag">コアイメージ · ${esc(g)}</span><button class="btn ghost small" id="back">戻る</button></div>
+  <button class="btn" id="go">${esc(g)}から10問（全${ids.length}問）</button>
+  <div class="panel">
+    <div class="tag">図鑑：語を選ぶと、図・使い方・まぎらわしい語との違いと、その語だけの問題が出ます</div>
+    <div class="chips">${chips}</div>
+  </div>
+  <p class="note">語の横の数字は直近の正答率です（8割未満は赤）。</p>`;
+  $("back").onclick=coremenu;
+  $("go").onclick=()=>run("c",g);
+  document.querySelectorAll(".chipbtn").forEach(b=>b.onclick=()=>coreword(b.dataset.word));
+}
+function coreword(w){
+  stopAll();
+  const g=CORE[w].g, words=Object.keys(CORE).filter(k=>CORE[k].g===g), i=words.indexOf(w);
+  const n=CID.filter(id=>CQMAP[id].w===w).length;
+  app.innerHTML=`
+  <div class="top"><span class="tag">${esc(g)} · ${i+1} / ${words.length}</span><button class="btn ghost small" id="back">一覧へ</button></div>
+  ${coreCard(w,-1)}
+  <div class="row2">${speakBtn("sp","使い方を聞く")}<button class="btn small" id="drill">${esc(w)} の問題（${n}問）</button></div>
+  <div class="row2">${i>0?`<button class="btn ghost small" id="prev">← ${esc(words[i-1])}</button>`:""}${i<words.length-1?`<button class="btn ghost small" id="nextw">${esc(words[i+1])} →</button>`:""}</div>`;
+  $("back").onclick=()=>coregroup(g);
+  if($("sp"))$("sp").onclick=()=>say(CORE[w].uses.map(u=>u[0]),0.9);
+  $("drill").onclick=()=>run("c","語:"+w);
+  if($("prev"))$("prev").onclick=()=>coreword(words[i-1]);
+  if($("nextw"))$("nextw").onclick=()=>coreword(words[i+1]);
+  window.scrollTo(0,0);
 }
 
 // ---------- 結果 ----------
@@ -487,10 +504,11 @@ function summary(sess){
   <div class="panel">
     <div class="stat"><div class="n">${sess.ok} / ${sess.ids.length}</div><div class="l">${sess.mode==="v"?"「覚えた」の数":"正解数"}</div></div>
     ${sess.miss.length?`<div><div class="tag mb">復習に回した問題</div><ul class="list">${sess.miss.map(m=>`<li>${m}</li>`).join("")}</ul></div>`:`<p class="plain">全問正解です。</p>`}
-    <div class="row"><button class="btn" id="again">もう10問</button><button class="btn ghost" id="home">ホーム</button></div>
+    <div class="row"><button class="btn" id="again">もう10問</button>${sess.mode==="c"&&sess.genre?`<button class="btn ghost" id="list">一覧へ</button>`:""}<button class="btn ghost" id="home">ホーム</button></div>
   </div>`;
   $("again").onclick=()=>run(sess.mode,sess.genre);
   $("home").onclick=home;
+  if($("list"))$("list").onclick=()=>sess.genre.startsWith("語:")?coreword(sess.genre.slice(2)):coregroup(sess.genre);
 }
 
 home();

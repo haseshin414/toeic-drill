@@ -144,3 +144,5 @@ mark{background:var(--accent-soft);color:inherit;padding:0 .2em;border-radius:4p
 .vs li{display:flex;flex-direction:column;gap:2px;font-size:.9rem}
 .vsnote{margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--accent-soft);font-size:.9rem}
 .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chipbtn .wacc{margin-left:6px;font-size:.72rem;color:var(--ok);font-family:var(--font)}
+.chipbtn .wacc.low{color:var(--ng)}
