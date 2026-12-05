@@ -200,13 +200,14 @@ function home(){
   </div>
   <div class="modes">
     <button class="mode" id="m-v"><b>単語</b><span>例文付き。思い出してから答えを見て、3段階で自己評価</span><em>${chip(VID)}</em></button>
-    <button class="mode" id="m-c"><b>コアイメージ</b><span>前置詞 → 基本動詞の順に。図鑑で図と使い方を見て、問題で確かめる</span><em>${chip(CID)}</em></button>
+    <button class="mode" id="m-c"><b>コアイメージ</b><span>前置詞 → 基本動詞の順に、図の「核の意味」から使い方を見分ける問題</span><em>${chip(CID)}</em></button>
     <button class="mode" id="m-5"><b>Part 5 スピード</b><span>10ジャンル×100問。1問20秒以内。平均 ${avg} 秒（直近30問）</span><em>${chip(P5ID)}</em></button>
     <button class="mode" id="m-2"><b>Part 2 応答</b><span>音声を聞いて、自然な応答を3択から選ぶ</span><em>${chip(P2ID)}</em></button>
+    <button class="mode" id="m-z"><b>コアの図鑑</b><span>コアイメージの問題と同じグループ・同じ語。語ごとに図・使い方・その使い方の問題文</span></button>
   </div>
   <p class="note">1回10問です。間違えた問題は10分後に、正解した問題は1→3→7→14→30日後に、もう一度出ます。記録はこの端末のブラウザの中だけに保存されます。${canSpeak?"":"<br>この環境では音声読み上げが使えません。"}</p>`;
   setWidths();
-  $("m-v").onclick=()=>run("v"); $("m-c").onclick=()=>coremenu();
+  $("m-v").onclick=()=>run("v"); $("m-c").onclick=()=>coremenu(false); $("m-z").onclick=()=>coremenu(true);
   $("m-5").onclick=()=>p5menu(); $("m-2").onclick=()=>run("p2");
   if($("m-w"))$("m-w").onclick=()=>run("w");
 }
@@ -244,7 +245,8 @@ function p5menu(){
 // ---------- コアイメージのグループ選び ----------
 // 学ぶ順番：前置詞 → 基本動詞（中学）→ 高校レベル → ビジネス。まだ無いグループは「これから」と出す
 const CORE_PLAN=["前置詞","基本動詞（中学）","動詞（高校・共通テスト）","動詞（高校・地方国立）","動詞（高校・旧帝大）","ビジネスの動詞（TOEIC）"];
-function coremenu(){
+// z＝true なら図鑑として開く（同じグループ・同じ並び）
+function coremenu(z){
   stopAll();
   const rows=CORE_PLAN.map((g,i)=>{
     if(!CGROUPS.includes(g))return `<div class="genre off"><b>${i+1}. ${esc(g)}</b><span class="gacc none">これから</span></div>`;
@@ -261,15 +263,15 @@ function coremenu(){
     </button>`;
   }).join("");
   app.innerHTML=`
-  <div class="top"><span class="tag">コアイメージ</span><button class="btn ghost small" id="quit">ホーム</button></div>
+  <div class="top"><span class="tag">${z?"コアの図鑑":"コアイメージ"}</span><button class="btn ghost small" id="quit">ホーム</button></div>
   <div class="panel">
-    <div class="tag">上から順に進める。選ぶと、その図鑑と問題が出ます（右の数字は正答率）</div>
+    <div class="tag">${z?"グループを選ぶと、コアイメージの問題と同じ語が同じ順に並びます":"上から順に進める。選ぶと10問（右の数字は正答率）"}</div>
     <div class="genres">${rows}</div>
   </div>
-  <p class="note">問題は2種類です。「この文の語は、どの使い方？」（核の意味から使い方を見分ける）と、「空欄に入る語は？」（まぎらわしい語と区別する）。</p>`;
+  <p class="note">${z?"図鑑の使い方の一つひとつに、コアイメージの問題が対応しています。問題で間違えたら、図鑑のその使い方を見直せます。":"問題は2種類です。「この文の語は、どの使い方？」（核の意味から使い方を見分ける）と、「空欄に入る語は？」（まぎらわしい語と区別する）。どの問題も、図鑑の使い方のどれか一つに対応しています。"}</p>`;
   setWidths();
   $("quit").onclick=home;
-  document.querySelectorAll("button.genre").forEach(b=>b.onclick=()=>coregroup(b.dataset.g));
+  document.querySelectorAll("button.genre").forEach(b=>b.onclick=()=>z?coregroup(b.dataset.g):run("c",b.dataset.g));
 }
 
 // ---------- セッション ----------
@@ -402,12 +404,24 @@ function p2Q(sess,id){
 }
 
 // コアイメージ：「この文の語は、どの使い方？」（{s,a}）と「空欄に入る語は？」（{s,c}、c の先頭が正解）
-function coreCard(w,hi){
+// 問題がどの使い方に対応するか（どの問題も、図鑑の使い方のどれか一つに対応する）
+const useOf=q=>q.c?q.u:q.a;
+// 問題文を、答えを入れて、その語を太字にした形で（図鑑の例文として出す）
+function exampleHtml(q){
+  const ans=q.c?q.c[0]:q.s.match(/\[(.+?)\]/)[1];
+  const parts=(q.c?q.s.split("___"):q.s.split(/\[.+?\]/));
+  return esc(parts[0])+"<b>"+esc(ans)+"</b>"+esc(parts[1]||"");
+}
+// ex＝true のとき、各使い方の下に、その使い方の問題文と解いた結果（○ 正解／× 復習待ち／・ まだ）を出す
+function coreCard(w,hi,ex){
   const c=CORE[w], x=DGX[w]||[];
+  const qs=ex?CID.filter(id=>CQMAP[id].w===w):[];
+  const mark=id=>{const s=S.srs[id];return !s?'<i class="qm">・</i>':s.b>0?'<i class="qm ok">○</i>':'<i class="qm ng">×</i>'};
+  const exs=k=>{const l=qs.filter(id=>useOf(CQMAP[id])===k);return l.length?`<ul class="exs">${l.map(id=>`<li>${mark(id)}<span class="en">${exampleHtml(CQMAP[id])}</span></li>`).join("")}</ul>`:""};
   return `<div class="card">
     <div class="corehead"><b class="en big">${esc(w)}</b><span class="corecore">${esc(c.core)}</span></div>
     ${diagram(DG[w])}
-    <ul class="uses">${c.uses.map((u,k)=>`<li${k===hi?' class="hi"':""}><b class="en">${esc(u[0])}</b><span>${esc(u[1])}</span><small>→ ${esc(u[2])}</small></li>`).join("")}</ul>
+    <ul class="uses">${c.uses.map((u,k)=>`<li${k===hi?' class="hi"':""}><b class="en">${esc(u[0])}</b><span>${esc(u[1])}</span><small>→ ${esc(u[2])}</small>${ex?exs(k):""}</li>`).join("")}</ul>
     ${x.map(d=>`<div class="dgx"><div class="tag">${esc(d[0])}</div>${diagram(d[1])}</div>`).join("")}
     ${c.vs?`<div class="vs"><div class="tag">まぎらわしい語</div><ul>${c.vs.map(v=>`<li><b class="en">${esc(w)} と ${esc(v[0])}</b><span>${esc(v[1])}</span></li>`).join("")}</ul></div>`:""}
   </div>`;
@@ -448,18 +462,18 @@ function coreQ(sess,id){
   const done=sel=>{
     const ok=sel===correct; markChoices(sel,correct);
     const msg=blank
-      ?`正解は <b class="en">${esc(ans)}</b>。${esc(q.w)} のコアは「${esc(c.core)}」。`+(sel>=0&&!ok?vsNote(opts[sel],ans):"")
+      ?`正解は <b class="en">${esc(ans)}</b>。この ${esc(q.w)} は「${esc(c.uses[q.u][1])}」。コアの「${esc(c.core)}」から：${esc(c.uses[q.u][2])}。`+(sel>=0&&!ok?vsNote(opts[sel],ans):"")
       :`この ${esc(q.w)} は「${esc(c.uses[q.a][1])}」。コアの「${esc(c.core)}」から：${esc(c.uses[q.a][2])}。`;
     finish(sess,id,ok,`<b>${esc(q.w)}</b>（${esc(c.core)}）　${esc(full)}`,
       `<div class="result ${ok?"ok":"ng"}"><div class="h">${ok?"正解":sel<0?"わからない":"不正解"}</div><div>${msg}</div></div>
-       ${coreCard(q.w,blank?-1:q.a)}`);
+       ${coreCard(q.w,useOf(q))}<p class="note plain">図鑑の ${esc(q.w)} の「${esc(c.uses[useOf(q)][1])}」に、この問題が載っています。</p>`);
   };
   document.querySelectorAll(".ch").forEach(b=>b.onclick=()=>done(+b.dataset.k));
   $("skip").onclick=()=>done(-1);
 }
 
-// ---------- コアイメージのグループの中（＝図鑑）と、1語のページ ----------
-// グループ選び → 語の一覧（図鑑）→ 1語の図・使い方・問題、の順につながる
+// ---------- コアの図鑑：グループの語の一覧と、1語のページ ----------
+// コアイメージの問題と同じグループ・同じ語順。1語のページでは、使い方ごとに対応する問題文を出す
 const wordAcc=w=>{const h=S.hist["コア・"+w]||[];return h.length?Math.round(h.reduce((a,b)=>a+b,0)/h.length*100):null};
 function coregroup(g){
   stopAll();
@@ -468,15 +482,13 @@ function coregroup(g){
   const chips=words.map(w=>{const a=wordAcc(w);
     return `<button class="chipbtn en" data-word="${esc(w)}">${esc(w)}${a===null?"":`<small class="wacc${a<80?" low":""}">${a}%</small>`}</button>`;}).join("");
   app.innerHTML=`
-  <div class="top"><span class="tag">コアイメージ · ${esc(g)}</span><button class="btn ghost small" id="back">戻る</button></div>
-  <button class="btn" id="go">${esc(g)}から10問（全${ids.length}問）</button>
+  <div class="top"><span class="tag">コアの図鑑 · ${esc(g)}</span><button class="btn ghost small" id="back">戻る</button></div>
   <div class="panel">
-    <div class="tag">図鑑：語を選ぶと、図・使い方・まぎらわしい語との違いと、その語だけの問題が出ます</div>
+    <div class="tag">コアイメージの問題と同じ語・同じ順。語を選ぶと、図・使い方と、使い方ごとの問題文が出ます</div>
     <div class="chips">${chips}</div>
   </div>
-  <p class="note">語の横の数字は直近の正答率です（8割未満は赤）。</p>`;
-  $("back").onclick=coremenu;
-  $("go").onclick=()=>run("c",g);
+  <p class="note">語の横の数字は、コアイメージの問題の直近の正答率です（8割未満は赤）。このグループは全${ids.length}問です。</p>`;
+  $("back").onclick=()=>coremenu(true);
   document.querySelectorAll(".chipbtn").forEach(b=>b.onclick=()=>coreword(b.dataset.word));
 }
 function coreword(w){
@@ -485,8 +497,8 @@ function coreword(w){
   const n=CID.filter(id=>CQMAP[id].w===w).length;
   app.innerHTML=`
   <div class="top"><span class="tag">${esc(g)} · ${i+1} / ${words.length}</span><button class="btn ghost small" id="back">一覧へ</button></div>
-  ${coreCard(w,-1)}
-  <div class="row2">${speakBtn("sp","使い方を聞く")}<button class="btn small" id="drill">${esc(w)} の問題（${n}問）</button></div>
+  ${coreCard(w,-1,true)}
+  <div class="row2">${speakBtn("sp","使い方を聞く")}<button class="btn small" id="drill">${esc(w)} の問題を解く（${n}問）</button></div>
   <div class="row2">${i>0?`<button class="btn ghost small" id="prev">← ${esc(words[i-1])}</button>`:""}${i<words.length-1?`<button class="btn ghost small" id="nextw">${esc(words[i+1])} →</button>`:""}</div>`;
   $("back").onclick=()=>coregroup(g);
   if($("sp"))$("sp").onclick=()=>say(CORE[w].uses.map(u=>u[0]),0.9);
@@ -504,11 +516,10 @@ function summary(sess){
   <div class="panel">
     <div class="stat"><div class="n">${sess.ok} / ${sess.ids.length}</div><div class="l">${sess.mode==="v"?"「覚えた」の数":"正解数"}</div></div>
     ${sess.miss.length?`<div><div class="tag mb">復習に回した問題</div><ul class="list">${sess.miss.map(m=>`<li>${m}</li>`).join("")}</ul></div>`:`<p class="plain">全問正解です。</p>`}
-    <div class="row"><button class="btn" id="again">もう10問</button>${sess.mode==="c"&&sess.genre?`<button class="btn ghost" id="list">一覧へ</button>`:""}<button class="btn ghost" id="home">ホーム</button></div>
+    <div class="row"><button class="btn" id="again">もう10問</button><button class="btn ghost" id="home">ホーム</button></div>
   </div>`;
   $("again").onclick=()=>run(sess.mode,sess.genre);
   $("home").onclick=home;
-  if($("list"))$("list").onclick=()=>sess.genre.startsWith("語:")?coreword(sess.genre.slice(2)):coregroup(sess.genre);
 }
 
 home();
