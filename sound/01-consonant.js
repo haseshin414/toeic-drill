@@ -1,0 +1,47 @@
+"use strict";
+// 耳の基礎 A：子音の対比（10日）。すべてオリジナル（市販の本の並び・付属音声は使っていない）
+// 1日＝聞き分ける1組。pairs はちょうど5組（＝聞き分け10問。問 n の答えは pairs[n>>1][n&1]）、words は3つ
+// ok:1 は、ユーザーが自分の iPhone で聞いて言い分けを確かめた日だけ（ok:0 の日は一覧で聞けるが、今日の5分には出ない）
+// ID は「s:分類:番号」。組を足すときは末尾へ。発音記号は書かない
+SBANK.push({st:"A", name:"子音の対比", days:[
+ {g:"L と R", link:0, ok:0,
+  tip:"L は舌先を上の歯ぐきに付けたまま。R は舌先をどこにも付けず、少し奥へ引く",
+  pairs:[["light","right"],["lead","read"],["load","road"],["lock","rock"],["glass","grass"]],
+  words:[["arrive","到着する"],["deliver","配達する"],["reply","返事をする"]]},
+ {g:"B と V", link:0, ok:0,
+  tip:"B は両方の唇を閉じてからはじく。V は上の歯を下唇に軽く当てて、こすれる音を出す",
+  pairs:[["berry","very"],["best","vest"],["ban","van"],["boat","vote"],["curb","curve"]],
+  words:[["available","利用できる"],["review","見直す"],["vacancy","空き"]]},
+ {g:"S と TH", link:0, ok:0,
+  tip:"S は舌先を歯の裏に近づけるだけ。TH は舌先を上の歯に軽く当て、すき間から息を出す",
+  pairs:[["sink","think"],["sick","thick"],["sum","thumb"],["mouse","mouth"],["pass","path"]],
+  words:[["thank","感謝する"],["through","〜を通って"],["monthly","毎月の"]]},
+ {g:"Z と濁る TH", link:0, ok:0,
+  tip:"Z は舌を歯に付けずに声を出す。濁る TH は舌先を上の歯に軽く当てたまま声を出す",
+  pairs:[["breeze","breathe"],["closing","clothing"],["bays","bathe"],["seize","seethe"],["lows","loathe"]],
+  words:[["although","〜だけれども"],["whether","〜かどうか"],["gather","集める"]]},
+ {g:"S と SH", link:0, ok:0,
+  tip:"S は口を横に引いて細い息。SH は唇を少し丸めて前に出し、広く息を出す",
+  pairs:[["sea","she"],["seat","sheet"],["sip","ship"],["sort","short"],["save","shave"]],
+  words:[["shipment","発送品"],["shortage","不足"],["ensure","確かにする"]]},
+ {g:"F と H", link:0, ok:0,
+  tip:"F は上の歯を下唇に当てて息をこする。H は口を開けたまま、のどから息だけを出す",
+  pairs:[["food","who'd"],["fall","hall"],["fair","hair"],["feet","heat"],["fold","hold"]],
+  words:[["refund","返金"],["profit","利益"],["half","半分"]]},
+ {g:"N と NG", link:0, ok:0,
+  tip:"N は舌先を歯ぐきに付けて止める。NG は舌の奥を上あごに付け、鼻に響かせて終える",
+  pairs:[["sin","sing"],["thin","thing"],["ran","rang"],["win","wing"],["ban","bang"]],
+  words:[["meeting","会議"],["banking","銀行業"],["ongoing","進行中の"]]},
+ {g:"語尾の濁り", link:0, ok:0,
+  tip:"語の終わりが濁る音（bag）なら前の母音は長め。濁らない音（back）なら短く切る",
+  pairs:[["bag","back"],["cab","cap"],["prize","price"],["leave","leaf"],["feed","feet"]],
+  words:[["receive","受け取る"],["advice","助言"],["advise","助言する"]]},
+ {g:"子音の連続", link:0, ok:0,
+  tip:"子音と子音の間に母音を入れない。sport は「スポーツ」ではなく、スとポを一息に",
+  pairs:[["sport","support"],["blow","below"],["prayed","parade"],["train","terrain"],["claps","collapse"]],
+  words:[["strategy","戦略"],["display","展示する"],["increase","増える"]]},
+ {g:"W と V", link:0, ok:0,
+  tip:"W は唇を丸めて前に出し、すぐ開く。歯は唇に当てない。V は上の歯を下唇に当てる",
+  pairs:[["west","vest"],["wine","vine"],["wet","vet"],["while","vile"],["wiper","viper"]],
+  words:[["wage","賃金"],["warehouse","倉庫"],["award","賞"]]}
+]});

@@ -1,0 +1,85 @@
+"use strict";
+// Part 5 の決まりカード：ジャンルごとに1画面。間違えた直後に結果の下で開く。すべてオリジナル
+// 形：{core:1文の要点, points:[要点（3〜6行）], ex:[[英文, 和訳], …]}。文法用語は最小限にして言いかえる
+const P5RULES={
+ "品詞":{core:"空欄の前後を見て「どの形が入る席か」を決める。意味は後回し",
+  points:[
+   "a・the・my のあと、of の前 → 名詞（-tion・-ment・-ness など）",
+   "名詞の前 → 名詞を説明する形容詞（-ful・-ive・-able など）",
+   "動詞や形容詞を説明する → 副詞（-ly）",
+   "be動詞・become のあとで主語を説明する → 形容詞",
+   "文が空欄なしで完成しているなら、空欄は飾りの副詞のことが多い"],
+  ex:[["Please read the manual carefully.","説明書をよく読んでください。（read を説明 → 副詞）"],["Her contribution was significant.","彼女の貢献は大きかった。（was のあと → 形容詞）"]]},
+ "動詞の形":{core:"「いつの話か」と「する側か、される側か」の2つで形を決める",
+  points:[
+   "yesterday・last ～ → 過去。since・for ～ years → 現在完了（have ＋ 過去分詞）",
+   "next ～・tomorrow → will など、これからの形",
+   "主語が「される側」（物が作られる・送られる）→ be ＋ 過去分詞",
+   "主語が1人・1つで今の話 → 動詞に -s",
+   "if や when の中は、これからの話でも今の形（will を使わない）"],
+  ex:[["The report was sent yesterday.","報告書は昨日送られた。（される側・過去）"],["We have worked here since 2020.","2020年からここで働いている。"]]},
+ "前置詞":{core:"前置詞はうしろに名詞を置く。時・場所・期間で使う語が決まっている",
+  points:[
+   "時刻は at、日・曜日は on、月・年は in",
+   "期限「〜までに（1回終わればよい）」は by、「〜までずっと」は until",
+   "期間「〜の間」は during（うしろは出来事）、for（うしろは長さ）",
+   "「〜以内」は within。in ten minutes は「10分後」",
+   "決まった組み合わせ（in charge of・on behalf of など）はまとめて覚える"],
+  ex:[["Submit it by Friday.","金曜までに出してください。"],["The office is closed during the holidays.","休みの間、事務所は閉まっている。"]]},
+ "前置詞と接続詞":{core:"うしろが名詞だけなら前置詞、主語と動詞のある文なら接続詞",
+  points:[
+   "because ＋ 文 ／ because of ＋ 名詞",
+   "although ＋ 文 ／ despite・in spite of ＋ 名詞",
+   "while ＋ 文 ／ during ＋ 名詞",
+   "空欄のうしろに動詞があるか、まず探す",
+   "副詞（however など）は2つの文をつなげない"],
+  ex:[["Although it rained, the event continued.","雨が降ったが、行事は続いた。"],["Despite the rain, the event continued.","雨にもかかわらず、行事は続いた。"]]},
+ "代名詞":{core:"何を指すかと、文の中のどの席（する側・される側・持ち主）かで決める",
+  points:[
+   "動詞の前（する側）→ I・he・they など",
+   "動詞や前置詞のうしろ（される側）→ me・him・them など",
+   "名詞の前（持ち主）→ my・his・their など",
+   "主語と同じ人に戻る・「自分で」→ myself・themselves など",
+   "「〜のもの」で名詞を置かない → mine・theirs など"],
+  ex:[["Ms. Ito completed the report herself.","イトウさんは報告書を自分で仕上げた。"],["The idea was theirs.","その案は彼らのものだった。"]]},
+ "関係詞":{core:"前の名詞が「人か物か」と、うしろの文に欠けている席で決める",
+  points:[
+   "人で、うしろに主語がない → who",
+   "物で、うしろに主語か目的語がない → which・that",
+   "うしろに名詞が続き「その〜の」→ whose",
+   "前に名詞がなく「〜すること・もの」→ what",
+   "うしろが欠けのない文で、場所・時 → where・when"],
+  ex:[["The man who called you is my manager.","あなたに電話した人は私の上司だ。"],["This is what we need.","これが私たちに必要なものだ。"]]},
+ "分詞・不定詞・動名詞":{core:"する側なら -ing、される側なら過去分詞。動詞ごとに続く形が決まっている",
+  points:[
+   "名詞が「している」→ -ing、「された」→ 過去分詞（the attached file）",
+   "人の気持ち：人が主語なら excited、物が主語なら exciting",
+   "enjoy・finish・consider のうしろは -ing",
+   "want・plan・decide・hope のうしろは to ＋ 動詞",
+   "前置詞のうしろの動詞は -ing（look forward to meeting）"],
+  ex:[["Please see the attached file.","添付のファイルを見てください。"],["We look forward to meeting you.","お会いするのを楽しみにしています。"]]},
+ "比較":{core:"than があれば -er・more、the と範囲（of・in）があれば -est・most",
+  points:[
+   "than のある文 → -er か more ～",
+   "the ～ of・in ～・ever → -est か most ～",
+   "as ～ as の間はもとの形",
+   "much・far・even は比較の形を強める（very は使わない）",
+   "短い語は -er、長い語は more"],
+  ex:[["This model is much lighter than the old one.","この型は古い型よりずっと軽い。"],["It is the largest store in the city.","それは市内でいちばん大きい店だ。"]]},
+ "語法・決まった形":{core:"動詞ごとに、うしろに置ける形が決まっている。組み合わせで覚える",
+  points:[
+   "remind・inform・notify ＋ 人 ＋ of・that ～",
+   "suggest のうしろは -ing か that 文（to ＋ 動詞は置かない）",
+   "both A and B、either A or B、neither A nor B は組で使う",
+   "be responsible for・be eligible for などの決まった前置詞",
+   "選択肢が同じ意味なら、うしろの形が合うものを選ぶ"],
+  ex:[["Please remind him of the deadline.","彼に締め切りを思い出させてください。"],["Either Ms. Lee or Mr. Ota will attend.","リーさんかオオタさんのどちらかが出席する。"]]},
+ "語彙":{core:"文全体の場面を思い浮かべ、空欄の前後の語と自然につながる意味を選ぶ",
+  points:[
+   "まず空欄の前後2〜3語（よく一緒に使う語）を見る",
+   "形（品詞）が同じ選択肢どうしなら、意味で選ぶ",
+   "ビジネスの場面（注文・予約・採用・会議）を思い浮かべる",
+   "似た意味の語は、うしろに続く語で区別する",
+   "迷ったら時間を使いすぎず、いちばん自然なものを選んで次へ"],
+  ex:[["The flight was delayed due to bad weather.","悪天候のため便が遅れた。"],["We need to extend the deadline.","締め切りを延ばす必要がある。"]]}
+};

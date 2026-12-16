@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- セキュリティ：このサイト自身のファイル以外は一切読み込まない・送らない -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self' blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2453D0">
@@ -27,8 +27,37 @@
 <script src="p5/08-hikaku.js" defer></script>
 <script src="p5/09-gohou.js" defer></script>
 <script src="p5/10-goi.js" defer></script>
+<script src="p5/rules.js" defer></script>
+<script src="p5/ja/01-hinshi.js" defer></script>
+<script src="p5/ja/02-doushi.js" defer></script>
+<script src="p5/ja/03-zenchishi.js" defer></script>
+<script src="p5/ja/04-setsuzoku.js" defer></script>
+<script src="p5/ja/05-daimeishi.js" defer></script>
+<script src="p5/ja/06-kankeishi.js" defer></script>
+<script src="p5/ja/07-junndoushi.js" defer></script>
+<script src="p5/ja/08-hikaku.js" defer></script>
+<script src="p5/ja/09-gohou.js" defer></script>
+<script src="p5/ja/10-goi.js" defer></script>
 <script src="core/01-prep.js" defer></script>
 <script src="core/02-verb-jhs.js" defer></script>
+<script src="sound/01-consonant.js" defer></script>
+<script src="sound/02-link1.js" defer></script>
+<script src="sound/03-vowel.js" defer></script>
+<script src="sound/04-link2.js" defer></script>
+<script src="r7/01-sakiyomi.js" defer></script>
+<script src="r7/02-shougou.js" defer></script>
+<script src="r7/03-iikae.js" defer></script>
+<script src="lp34/01-conv.js" defer></script>
+<script src="lp34/02-talk.js" defer></script>
+<script src="audio/manifest.js" defer></script>
+<script src="js/today.js" defer></script>
+<script src="js/backup.js" defer></script>
+<script src="js/ear.js" defer></script>
+<script src="js/p5.js" defer></script>
+<script src="js/l34.js" defer></script>
+<script src="js/mock.js" defer></script>
+<script src="js/sound.js" defer></script>
+<script src="js/myaudio.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>

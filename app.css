@@ -35,6 +35,13 @@ h1{font-size:1.35rem;margin:0;letter-spacing:.01em;text-wrap:balance}
 .btn{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border-radius:12px;padding:12px 16px;font-weight:600;background:var(--accent);color:var(--accent-fg)}
 .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:500}
 .btn.small{padding:6px 12px;font-size:.85rem}
+/* 今日の5分：ホームのいちばん大きいボタン */
+.btn.today{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:64px;font-size:1.2rem}
+.btn.today small{font-weight:400;font-size:.78rem;opacity:.9}
+.row>.btn.small{min-height:44px}
+/* ファイルを選ぶボタン：本物の input は見えなくして、ラベル全体を押せるように */
+.filebtn{position:relative;display:block;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .q{font-size:1.15rem;line-height:1.7}
 .q.word{font-family:var(--font-en);font-size:2rem;font-weight:700;text-align:center;padding-block:8px}
 .q.ja{font-size:1.4rem;font-weight:700;text-align:center;padding-block:8px}
@@ -153,3 +160,56 @@ mark{background:var(--accent-soft);color:inherit;padding:0 .2em;border-radius:4p
 .qm.ok{color:var(--ok)}
 .qm.ng{color:var(--ng)}
 .uses .exs li{border-top:none;padding:0;display:flex;grid-template-columns:none}
+/* 音：鳴らせなかったときの知らせ（画面の下）と、オフライン用の保存状況 */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:min(92vw,520px);background:var(--fg);color:var(--bg);border-radius:12px;padding:12px 16px;font-size:.88rem;z-index:10;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.row .offline{flex:1;align-self:center;margin:0}
+/* 耳の基礎 */
+.tip{margin:0;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-size:.92rem}
+.speeds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.speeds .btn{min-height:44px}
+.pairs{display:flex;flex-wrap:wrap;gap:8px}
+.pick2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ch.big2{justify-content:center;align-items:center;min-height:88px;font-size:1.3rem;font-weight:700;text-align:center}
+.wrow{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:center}
+.wrow .btn{min-height:44px;min-width:44px}
+.eday{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.ehead{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.unconf{font-size:.72rem;color:var(--warn);border:1px solid var(--warn);border-radius:99px;padding:0 8px}
+/* Part 5：初めての問題の経過秒・上限時間セットの残り秒 */
+.elapsed{font-family:var(--font-en);font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted);text-align:right}
+.btn .sub2{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
+/* 段取りドリル：文書を縦に並べる（375px でスクロールなし） */
+.docs{display:flex;flex-direction:column;gap:6px}
+.doc{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.86rem;line-height:1.45;background:var(--bg)}
+.doc .tag{margin-bottom:2px}
+.q.r7q{font-size:1.02rem}
+.spot{border-top:1px solid var(--line);padding-top:6px}
+.plainlist{margin:4px 0 0;padding-left:1.2em;font-size:.9rem}
+/* Part 5 の決まりカード */
+.rulecard{gap:6px;font-size:.9rem}
+/* Part 3・4 */
+.l34q{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.ch.sel{border-color:var(--accent);background:var(--accent-soft)}
+.warnnote{color:var(--warn)}
+.para{font-size:.9rem}
+.lines{display:flex;flex-direction:column;gap:8px}
+.line{display:flex;flex-direction:column;gap:2px;border-left:4px solid transparent;padding-left:8px}
+.line.spot{border-left-color:var(--warn);background:var(--accent-soft);border-radius:6px}
+.line small{color:var(--muted)}
+.line .btn{align-self:flex-start;min-height:36px}
+.picked{min-height:2em;padding:6px 8px;border:1px dashed var(--line);border-radius:8px}
+.okmsg{color:var(--ok);font-weight:700}
+.ngmsg{color:var(--ng)}
+/* Part 2 型当て：6つの型を2列で */
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.types .ch{min-height:56px;align-items:center}
+
+/* マイ音声 */
+.mylist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mylist li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px}
+.myname{font-weight:600;word-break:break-all}
+
+/* 週1ミニ模試の結果：前の回の正答率の小さな棒 */
+.mockbars{grid-column:1/-1;display:flex;gap:4px;align-items:center;height:8px}
+.mockbars i{display:block;height:6px;border-radius:3px;background:var(--accent);min-width:2px;max-width:25%}
+.mockbars i.none{background:var(--line);width:6px}

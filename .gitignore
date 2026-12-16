@@ -1,2 +1,5 @@
 .DS_Store
 Thumbs.db
+# 書き出した学習記録（個人の情報）は入れない
+toeic-drill-*.json
+docs/spec-draft-input.md

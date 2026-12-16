@@ -134,13 +134,72 @@ const VOCAB=[
 ["landlord","家主",0,"Contact the landlord about the repairs.","修理については家主に連絡してください。"],
 ["fare","運賃",0,"The bus fare is two dollars.","バスの運賃は2ドルだ。"],
 ["delay","遅れ",0,"We apologize for the delay.","遅れをおわびします。"],
-["transfer","異動する・乗り換える",0,"She was transferred to the Paris office.","彼女はパリ事務所へ異動になった。"]
+["transfer","異動する・乗り換える",0,"She was transferred to the Paris office.","彼女はパリ事務所へ異動になった。"],
+// ここから 2026-12 追加：Part 1 の動作・状態の表現（is ～ing／are being ～ed／has been ～ed の形）と基本語。末尾に足す
+["are being loaded","（今）積み込まれているところだ",1,"Some boxes are being loaded onto a truck.","箱がトラックに積み込まれているところだ。"],
+["has been placed","置かれている（置かれた状態）",1,"A vase has been placed on the counter.","花びんがカウンターに置かれている。"],
+["is stacking","積み重ねている（人の動作）",1,"A woman is stacking some plates.","女性が皿を積み重ねている。"],
+["are lined up","並んでいる",1,"Some carts are lined up near the entrance.","カートが入口の近くに並んでいる。"],
+["is being repaired","修理されているところだ",1,"A road is being repaired.","道路が修理されているところだ。"],
+["have been left open","開けたままになっている",1,"Some windows have been left open.","いくつかの窓が開けたままになっている。"],
+["is leaning over","〜から身を乗り出している",1,"A man is leaning over a railing.","男性が手すりから身を乗り出している。"],
+["is reaching into","〜の中に手を入れている",1,"A woman is reaching into her bag.","女性がかばんの中に手を入れている。"],
+["is handing","手渡している",1,"A clerk is handing a receipt to a customer.","店員が客にレシートを手渡している。"],
+["are facing each other","向かい合っている",1,"Two people are facing each other across a desk.","2人が机をはさんで向かい合っている。"],
+["is kneeling","ひざをついている",1,"A gardener is kneeling on the grass.","庭師が芝生にひざをついている。"],
+["is being mowed","（芝が）刈られているところだ",1,"The lawn is being mowed.","芝生が刈られているところだ。"],
+["are being displayed","陳列されている",1,"Some shoes are being displayed in a window.","靴がショーウィンドウに陳列されている。"],
+["is pointing at","〜を指さしている",1,"A man is pointing at a map.","男性が地図を指さしている。"],
+["is adjusting","調整している",1,"A woman is adjusting a microphone.","女性がマイクを調整している。"],
+["is plugging in","（電源などに）差し込んでいる",1,"A technician is plugging in a cable.","技術者がケーブルを差し込んでいる。"],
+["are being installed","取り付けられているところだ",1,"Some lights are being installed on the ceiling.","天井に照明が取り付けられているところだ。"],
+["has been parked","止めてある",1,"A car has been parked in front of a house.","家の前に車が止めてある。"],
+["is rolling up","（袖などを）まくっている",1,"A man is rolling up his sleeves.","男性が袖をまくっている。"],
+["are seated","座っている",1,"Some diners are seated at a long table.","何人かの食事客が長いテーブルに座っている。"],
+["is filling","満たしている・注いでいる",1,"A woman is filling a glass with water.","女性がグラスに水を注いでいる。"],
+["is being swept","掃かれているところだ",1,"A floor is being swept.","床が掃かれているところだ。"],
+["are being trimmed","刈り込まれているところだ",1,"Some bushes are being trimmed.","低木が刈り込まれているところだ。"],
+["is carrying","運んでいる",1,"A worker is carrying a ladder.","作業員がはしごを運んでいる。"],
+["has been rolled up","巻き上げられている",1,"A carpet has been rolled up.","じゅうたんが巻き上げられている。"],
+["is tying","結んでいる",1,"A man is tying a rope to a post.","男性がロープを柱に結んでいる。"],
+["are casting shadows","影を落としている",1,"Some trees are casting shadows on the path.","木々が小道に影を落としている。"],
+["is being towed","レッカー移動されているところだ",1,"A car is being towed away.","車がレッカー移動されているところだ。"],
+["is posting","掲示している・貼っている",1,"A woman is posting a notice on a board.","女性が掲示板にお知らせを貼っている。"],
+["are scattered","散らばっている",1,"Some papers are scattered on the floor.","書類が床に散らばっている。"],
+["afford","（お金・時間の）余裕がある",0,"We can't afford a new copier this year.","今年は新しいコピー機を買う余裕がない。"],
+["deliver","配達する",0,"The parts will be delivered on Monday.","部品は月曜日に配達される。"],
+["register","登録する",0,"Please register for the seminar online.","セミナーにはオンラインで登録してください。"],
+["schedule","予定・予定を入れる",0,"The interview is scheduled for Tuesday.","面接は火曜日に予定されている。"],
+["prefer","〜のほうを好む",0,"I prefer the morning flight.","私は朝の便のほうがいい。"],
+["recommend","すすめる",0,"I recommend the fish of the day.","本日の魚料理がおすすめです。"],
+["remind","思い出させる",0,"Please remind me about the meeting.","会議のことを私に思い出させてください。"],
+["update","最新のものにする",0,"I'll update the price list today.","今日、価格表を新しくします。"],
+["handle","扱う・処理する",0,"Ms. Kim handles all customer complaints.","キムさんが客の苦情をすべて扱っている。"],
+["vacant","空いている",0,"The office on the third floor is vacant.","3階の事務所は空いている。"],
+["permit","許可証",0,"You need a permit to park here.","ここに駐車するには許可証が要る。"],
+["extend","延ばす",0,"The store has extended its hours.","店は営業時間を延ばした。"],
+["reduce","減らす",0,"We need to reduce costs.","費用を減らす必要がある。"],
+["obtain","手に入れる",0,"You must obtain approval first.","まず承認を得なければならない。"],
+["notify","知らせる",0,"We will notify you by e-mail.","メールでお知らせします。"],
+["participate","参加する",0,"Ten companies will participate in the fair.","10社が見本市に参加する。"],
+["refreshments","軽食",0,"Refreshments will be served after the talk.","講演のあとに軽食が出る。"],
+["exhibit","展示（品）",0,"The museum has a new exhibit on ships.","博物館で船の新しい展示をしている。"],
+["courier","宅配便（業者）",0,"The documents were sent by courier.","書類は宅配便で送られた。"],
+["outstanding","未払いの・優れた",0,"Please pay the outstanding balance.","未払いの残高をお支払いください。"]
 ];
 
 // Part 5：ジャンルごとの問題は p5/*.js にある（各100問）。各ファイルが P5BANK に追加する
 const P5BANK=[];
+// Part 5 の和訳：ジャンル → 100個の和訳（p5/ja/*.js。問題ファイルと同じ順）。和訳の無いジャンルは出さない
+const P5JA={};
 // コアイメージ：グループ（前置詞・基本動詞…）ごとのデータは core/*.js にある。各ファイルが CBANK に追加する
 const CBANK=[];
+// 耳の基礎：段階（A 子音・B 音声変化 前半・C 母音・D 音声変化 後半）ごとのデータは sound/*.js にある。各ファイルが SBANK に追加する
+const SBANK=[];
+// 読む前の段取りドリル（先読み・照合・言い換え）：r7/*.js にある。各ファイルが R7BANK に追加する
+const R7BANK=[];
+// Part 3・4 の短いセット（会話・説明文）：lp34/*.js にある。各ファイルが L34BANK に追加する
+const L34BANK=[];
 
 // Part 2：q を読み上げ → (A)(B)(C) を読み上げ。g は質問の型（弱点の集計に使う）
 const P2=[
@@ -173,6 +232,49 @@ const P2=[
 {q:"Would you rather meet on Monday or Tuesday?",c:["Tuesday works better for me.","Yes, I'd like to.","We met last week."],a:0,g:"選択疑問",e:"選択疑問文にはどちらかを答える（どちらでもない、もあり）。Yes/No は不可。"},
 {q:"I can't find the meeting room.",c:["It's at the end of the hall.","The meeting went well.","I found it useful."],a:0,g:"平叙文",e:"困りごとの平叙文には、助けになる情報を返す。"},
 {q:"Aren't the new brochures ready yet?",c:["They'll arrive this afternoon.","Yes, I'm ready to go.","A new brochure design."],a:0,g:"否定・付加疑問",e:"否定疑問文。(B) は ready、(C) は brochure の繰り返し。"},
-{q:"Isn't Mr. Wilson coming to the meeting?",c:["He's on a business trip.","The meeting is in room five.","Yes, I'm coming."],a:0,g:"否定・付加疑問",e:"来ない理由を答える間接的な応答。(C) は主語が I でずれている。"}
+{q:"Isn't Mr. Wilson coming to the meeting?",c:["He's on a business trip.","The meeting is in room five.","Yes, I'm coming."],a:0,g:"否定・付加疑問",e:"来ない理由を答える間接的な応答。(C) は主語が I でずれている。"},
+// ここから p2:30〜（2026-12 追加）。j は「問い ／ 正解の応答」の和訳。型ごとに5問ずつ。問題は末尾に足す
+{q:"Where did you put the extra chairs?",c:["In the storage room.","Yes, I'll put them away.","Extra charges apply."],a:0,g:"疑問詞",e:"Where は場所。(B) は疑問詞の質問に Yes で答えている。(C) は chairs と charges の音のひっかけ。",j:"余ったいすはどこに置きましたか。／ 倉庫です。"},
+{q:"Who's giving the presentation this afternoon?",c:["In the main hall.","It was a nice present.","Someone from the sales team."],a:2,g:"疑問詞",e:"Who は人。(A) は場所、(B) は presentation と present の音のひっかけ。",j:"今日の午後の発表は誰がしますか。／ 営業チームの人です。"},
+{q:"How often do you check your e-mail?",c:["A few times a day.","I'll check with her.","About an hour ago."],a:0,g:"疑問詞",e:"How often は回数。(B) は check の繰り返し、(C) は When への答え。",j:"メールはどのくらいの頻度で確かめますか。／ 1日に数回です。"},
+{q:"When is the new manager starting?",c:["She's from the Boston office.","Next Monday, I believe.","He manages the store."],a:1,g:"疑問詞",e:"When は時。(A) は出身、(C) は manager と manages の繰り返し。",j:"新しい部長はいつから来ますか。／ 来週の月曜日だと思います。"},
+{q:"Why is the parking lot closed today?",c:["It's being repaved.","Close to the entrance.","I parked on the street."],a:0,g:"疑問詞",e:"Why は理由。(B) は closed と close、(C) は parking と parked の繰り返し。",j:"今日、駐車場はなぜ閉まっているのですか。／ 舗装をし直しているところです。"},
+{q:"Did you get a copy of the agenda?",c:["Yes, it's on my desk.","A coffee, please.","The agency called."],a:0,g:"Yes/No疑問",e:"Yes で答えて、どこにあるかを足している。(B) は copy と coffee、(C) は agenda と agency の音のひっかけ。",j:"議題の写しはもらいましたか。／ はい、机の上にあります。"},
+{q:"Is this seat taken?",c:["I took the train.","No, go ahead.","The seats are blue."],a:1,g:"Yes/No疑問",e:"「誰か座っていますか」に「いいえ、どうぞ」。(A) は taken と took、(C) は seat の繰り返し。",j:"この席には誰か座っていますか。／ いいえ、どうぞ。"},
+{q:"Have you finished the sales report?",c:["The sale ends Friday.","I'm reporting to Ms. Hall.","I'll have it done by noon."],a:2,g:"Yes/No疑問",e:"Yes/No を言わずに「昼までに仕上げる」と答える間接的な応答。(A) は sale、(B) は report の繰り返し。",j:"売上報告書は書き終わりましたか。／ 昼までに仕上げます。"},
+{q:"Does the hotel have a fitness center?",c:["Yes, on the second floor.","It fits perfectly.","I stayed in room 204."],a:0,g:"Yes/No疑問",e:"Yes で答えて場所を足している。(B) は fitness と fits の音のひっかけ。(C) は泊まった部屋の話で、質問に答えていない。",j:"そのホテルにジムはありますか。／ はい、2階にあります。"},
+{q:"Are you going to the client dinner tonight?",c:["Dinner was delicious.","I wouldn't miss it.","The client is from Seoul."],a:1,g:"Yes/No疑問",e:"「見逃すわけがない」＝行く。(A) は dinner、(C) は client の繰り返し。",j:"今夜の取引先との夕食会に行きますか。／ もちろん行きます。"},
+{q:"Could you lock the door when you leave?",c:["Sure, I will.","The lock is new.","I left at five."],a:0,g:"依頼・提案",e:"依頼に「はい、そうします」と応じる。(B) は lock、(C) は leave と left の繰り返し。",j:"出るときにドアのかぎをかけてもらえますか。／ はい、そうします。"},
+{q:"Why don't we order lunch for the meeting?",c:["Because the meeting ran late.","That's a good idea.","In alphabetical order."],a:1,g:"依頼・提案",e:"Why don't we ～ は提案。理由（Because）で答えるのはひっかけ。(C) は order の繰り返し。",j:"会議用に昼食を注文しませんか。／ いい考えですね。"},
+{q:"Would you mind checking these figures?",c:["I don't mind the cold.","Not at all. Leave them here.","The figure is too small."],a:1,g:"依頼・提案",e:"Would you mind ～ には Not at all（かまいません）で引き受ける。(A) は mind、(C) は figure の繰り返し。",j:"これらの数字を確かめてもらえますか。／ かまいませんよ。ここに置いておいてください。"},
+{q:"Let's ask Maria to join the team.",c:["She's already on another project.","I joined last year.","Ask at the front desk."],a:0,g:"依頼・提案",e:"提案に、マリアは別の仕事で手がふさがっていると伝える間接的な応答。(B) は join、(C) は ask の繰り返し。",j:"マリアにチームに入ってもらいましょう。／ 彼女はもう別のプロジェクトに入っています。"},
+{q:"Can you give me a ride to the station?",c:["At platform three.","Sorry, my car's in the shop.","I rode a bike."],a:1,g:"依頼・提案",e:"依頼を、車が修理中だという理由で断っている。(A) は station からの連想、(C) は ride と rode の繰り返し。",j:"駅まで車で送ってもらえますか。／ ごめんなさい、車を修理に出しているんです。"},
+{q:"The printer on this floor is out of paper.",c:["I'll get some from the supply room.","It's printed on both sides.","The fourth floor."],a:0,g:"平叙文",e:"困りごとに、解決の行動で応じる。(B) は printer と printed、(C) は floor の繰り返し。",j:"この階のプリンターの紙が切れています。／ 備品室から取ってきます。"},
+{q:"I heard the conference was moved to June.",c:["I moved to a new apartment.","Yes, they announced it yesterday.","Over 200 people."],a:1,g:"平叙文",e:"聞いた話に「ええ、昨日発表された」と応じる。(A) は moved の繰り返し、(C) は人数で答えている。",j:"会議が6月に移ったと聞きました。／ ええ、昨日発表されました。"},
+{q:"This box is too heavy for me to lift.",c:["Let me give you a hand.","It's a heavy rain.","The lift is out of order."],a:0,g:"平叙文",e:"困りごとに「手伝います」と応じる。(B) は heavy、(C) は lift（エレベーター）の音のひっかけ。",j:"この箱は重すぎて、私には持ち上げられません。／ 手伝いますよ。"},
+{q:"The client wants to change the delivery date.",c:["To what day?","I'll deliver a speech.","Some loose change."],a:0,g:"平叙文",e:"知らせに、聞き返して詳しく尋ねる応答。(B) は delivery と deliver、(C) は change（小銭）のひっかけ。",j:"取引先が配達日を変えたいと言っています。／ 何日にですか。"},
+{q:"I'm not sure where to park my car.",c:["The park is beautiful.","There's a garage behind the building.","My car is red."],a:1,g:"平叙文",e:"困りごとに、駐車場の場所を教えている。(A) は park（公園）、(C) は car の繰り返し。",j:"どこに車を止めればいいか分かりません。／ 建物の裏に駐車場がありますよ。"},
+{q:"Should we meet in your office or mine?",c:["Mine is bigger.","Yes, we should.","At three o'clock."],a:0,g:"選択疑問",e:"どちらかを選んで答える。選択疑問に Yes/No は合わない。(C) は時刻。",j:"あなたの部屋と私の部屋、どちらで会いましょうか。／ 私の部屋のほうが広いです。"},
+{q:"Do you want the report printed or sent by e-mail?",c:["I sent it yesterday.","Either is fine.","The printer is new."],a:1,g:"選択疑問",e:"「どちらでもいい」も選択疑問の答え方。(A) は sent、(C) は printed と printer の繰り返し。",j:"報告書は印刷がいいですか、それともメールで送りましょうか。／ どちらでもかまいません。"},
+{q:"Is the workshop on Thursday or Friday?",c:["It's on the fifth floor.","It was very useful.","Neither. It's been postponed."],a:2,g:"選択疑問",e:"「どちらでもない、延期になった」も答え方の一つ。(A) は場所、(B) は感想。",j:"研修会は木曜日ですか、それとも金曜日ですか。／ どちらでもありません。延期になりました。"},
+{q:"Would you like a window seat or an aisle seat?",c:["The window, please.","Please have a seat.","I can see it."],a:0,g:"選択疑問",e:"どちらかを選んで答えている。(B) は seat の繰り返し。",j:"窓側の席と通路側の席、どちらがよろしいですか。／ 窓側をお願いします。"},
+{q:"Are you taking the train or driving to the conference?",c:["Yes, I'm going.","I'll probably drive.","It was a long conference."],a:1,g:"選択疑問",e:"どちらかを選んで答える。(A) は Yes/No、(C) は conference の繰り返し。",j:"会議には電車で行きますか、それとも車ですか。／ たぶん車で行きます。"},
+{q:"Didn't you order more envelopes last week?",c:["They should arrive tomorrow.","Mail them by Friday.","The files are in alphabetical order."],a:0,g:"否定・付加疑問",e:"注文したことを前提に「明日届くはず」と答える。(C) は order の繰り返し。",j:"先週、封筒を追加で注文しませんでしたか。／ 明日届くはずです。"},
+{q:"You've worked with Mr. Okada before, haven't you?",c:["Yes, on the Tokyo project.","He's working late.","Before noon."],a:0,g:"否定・付加疑問",e:"付加疑問に Yes で答えて具体例を足す。(B) は work、(C) は before の繰り返し。",j:"以前オカダさんと一緒に働いたことがありますよね。／ はい、東京の案件で。"},
+{q:"Isn't the café on the corner open yet?",c:["A cup of coffee.","It opens next week.","Turn left at the corner."],a:1,g:"否定・付加疑問",e:"否定疑問文に、開店の時期で答える。(A) は café と coffee、(C) は corner の繰り返し。",j:"角のカフェはまだ開いていないのですか。／ 来週開店します。"},
+{q:"The budget meeting is at two, isn't it?",c:["It's been moved to three.","The budget is tight.","Two copies, please."],a:0,g:"否定・付加疑問",e:"時刻の確認に「3時に移った」と訂正して答える。(B) は budget、(C) は two の繰り返し。",j:"予算会議は2時ですよね。／ 3時に移りました。"},
+{q:"Haven't you finished packing yet?",c:["The package arrived.","Here's the parking pass.","I'm almost done."],a:2,g:"否定・付加疑問",e:"否定疑問文に「もうすぐ終わる」と答える。(A) は packing と package、(B) は packing と parking の音のひっかけ。",j:"まだ荷造りは終わらないのですか。／ もうすぐ終わります。"}
+];
+
+// Part 2 の型（P2 の g と同じ名前）。型当ての答えのボタンになる
+const P2TYPES=["疑問詞","Yes/No疑問","依頼・提案","平叙文","選択疑問","否定・付加疑問"];
+// Part 2 型当て：問いかけの最初の数語（4語以下）と、その型。ID は「p2h:番号」。末尾に足す。すべてオリジナル
+const P2HEAD=[
+["Where should I","疑問詞"],["When is the","疑問詞"],["Who's going to","疑問詞"],["How many copies","疑問詞"],["Why did the","疑問詞"],
+["Did you finish","Yes/No疑問"],["Is the elevator","Yes/No疑問"],["Have you seen","Yes/No疑問"],["Are you going","Yes/No疑問"],["Does this bus","Yes/No疑問"],
+["Could you please","依頼・提案"],["Would you mind","依頼・提案"],["Why don't we","依頼・提案"],["Let's move the","依頼・提案"],["Can you lend me","依頼・提案"],
+["I think the printer","平叙文"],["The shipment arrived","平叙文"],["My flight was canceled","平叙文"],["We're out of","平叙文"],["The client just called","平叙文"],
+["Is it today or","選択疑問"],["Should we walk or","選択疑問"],["Will you drive or","選択疑問"],["Aisle or window?","選択疑問"],["Pay now or later?","選択疑問"],
+["Didn't you send","否定・付加疑問"],["Isn't the meeting","否定・付加疑問"],["Haven't you heard","否定・付加疑問"],["Aren't we supposed","否定・付加疑問"],["It's ready, isn't it?","否定・付加疑問"]
 ];
 
