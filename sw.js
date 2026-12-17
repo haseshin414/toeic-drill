@@ -1,6 +1,6 @@
 // オフライン用：アプリのファイルを端末に保存しておき、圏外でも開けるようにする
 // 中身を更新したら VERSION を上げる（古い保存分が入れ替わる）
-const VERSION = "v21";
+const VERSION = "v22";
 const FILES = ["./", "index.html", "app.css", "data.js", "p5/01-hinshi.js", "p5/02-doushi.js", "p5/03-zenchishi.js", "p5/04-setsuzoku.js", "p5/05-daimeishi.js", "p5/06-kankeishi.js", "p5/07-junndoushi.js", "p5/08-hikaku.js", "p5/09-gohou.js", "p5/10-goi.js", "p5/rules.js", "p5/ja/01-hinshi.js", "p5/ja/02-doushi.js", "p5/ja/03-zenchishi.js", "p5/ja/04-setsuzoku.js", "p5/ja/05-daimeishi.js", "p5/ja/06-kankeishi.js", "p5/ja/07-junndoushi.js", "p5/ja/08-hikaku.js", "p5/ja/09-gohou.js", "p5/ja/10-goi.js","core/01-prep.js", "core/02-verb-jhs.js", "sound/01-consonant.js", "sound/02-link1.js", "sound/03-vowel.js", "sound/04-link2.js", "r7/01-sakiyomi.js", "r7/02-shougou.js", "r7/03-iikae.js", "lp34/01-conv.js", "lp34/02-talk.js","audio/manifest.js", "js/today.js", "js/backup.js", "js/ear.js", "js/p5.js", "js/l34.js","js/mock.js", "js/sound.js", "js/myaudio.js", "app.js", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 // 音声（audio/ の mp3・wav・m4a）は FILES に入れず、専用の保存場所に入れる。版を上げても消さない（取り直さない）
 // 音声は中身が変わったら名前を変えて足すので、保存分をそのまま使ってよい。js/sound.js と同じ名前

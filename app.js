@@ -282,7 +282,7 @@ const $=id=>document.getElementById(id);
 let timerId=null;
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
 let earTimer=null;
-function stopAll(){stopTimer();if(earTimer){clearTimeout(earTimer);earTimer=null;}stopSeq();stopClip();if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+function stopAll(){if(SPY){SPY.disconnect();SPY=null;}stopTimer();if(earTimer){clearTimeout(earTimer);earTimer=null;}stopSeq();stopClip();if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
 // 再生の部品（js/sound.js）に、音オフかどうかと、鳴らせなかったときの知らせ方を渡す
 soundMuted=()=>!!S.opt.mute;
 let toastTimer=null;
@@ -303,7 +303,54 @@ const MIXED={w:1,t:1,lazy:1,t2:1,mock:1};
 // 音が出せる状態か（端末が読み上げに対応し、音オフでない）
 const soundOn=()=>canSpeak&&!S.opt.mute;
 
+// ---------- ボトムナビ（演習以外の画面の下。演習中は誤タップで途切れないよう出さない） ----------
+// 行き先は「何度も見に行く場所」だけ。今いる場所は aria-current="page" と色で示す（現在地のハイライト）
+const NAV_ICON={
+  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/>',
+  zukan:'<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>',
+  ear:'<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.5"/><path d="M10 9.5a2 2 0 0 1 4 0"/>',
+  my:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'
+};
+const NAV=[["home","ホーム"],["zukan","コア図鑑"],["ear","耳の一覧"],["my","マイ音声"]];
+const navHtml=cur=>`<nav class="bnav" aria-label="主な移動">${NAV.map(([k,l])=>`<button class="bn${k===cur?" on":""}" id="nav-${k}"${k===cur?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICON[k]}</svg><span>${l}</span></button>`).join("")}</nav>`;
+function navBind(){
+  const go={home:()=>home(),zukan:()=>coremenu(true),ear:()=>earList(),my:()=>myAudioScreen()};
+  NAV.forEach(([k])=>{const b=$("nav-"+k);if(b)b.onclick=go[k];});
+}
+
+// ---------- 長い一覧の手がかり：トップへ戻る・段階へ飛ぶ（スムーズスクロール）・今見えている段階（スクロールスパイ） ----------
+// 動きを減らす設定（または判定できない環境）では、なめらかにせず瞬時に移る
+const motion=()=>typeof matchMedia==="function"&&!matchMedia("(prefers-reduced-motion: reduce)").matches?"smooth":"auto";
+function jumpTo(id){const el=$(id);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:motion(),block:"start"});}
+const totopHtml=()=>`<button class="totop" id="totop" hidden aria-label="いちばん上へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>`;
+function totopBind(){const b=$("totop");if(b)b.onclick=()=>window.scrollTo({top:0,behavior:motion()});}
+// 画面の高さより下へ行ったら出す。見張りは1つだけ（画面を描き直しても足さない）
+window.addEventListener("scroll",()=>{const b=$("totop");if(b)b.hidden=window.scrollY<window.innerHeight;},{passive:true});
+let SPY=null;
+// 見えている段階のチップを光らせる（IntersectionObserver がある端末だけ）
+function spyStages(n){
+  if(typeof IntersectionObserver!=="function")return;
+  const mark=i=>{for(let k=0;k<n;k++){const c=$("sj-"+k);if(!c)continue;if(k===i)c.classList.add("on");else c.classList.remove("on");c.setAttribute("aria-current",k===i?"true":"false");}};
+  const seen=new Set();
+  SPY=new IntersectionObserver(es=>{es.forEach(e=>{const i=+e.target.id.slice(3);if(e.isIntersecting)seen.add(i);else seen.delete(i);});if(seen.size)mark(Math.min(...seen));},{rootMargin:"-96px 0px -55% 0px"});
+  for(let k=0;k<n;k++){const p=$("st-"+k);if(p)SPY.observe(p);}
+  mark(0);
+}
+
 // ---------- ホーム ----------
+// モードの一覧は見出しでまとめて畳む（サブメニューの開閉）。初めは全部閉じ、今日の5分がいちばん目立つようにする
+// 開け閉めはアプリを開いている間だけ覚える（記録 S には入れない）
+const HOME_GROUPS=[{id:"g-base",name:"基礎",sub:"単語・コアイメージ"},{id:"g-part",name:"Part 別",sub:"Part 5・2・3・4・段取り"},
+  {id:"g-look",name:"見る・聞く",sub:"コアの図鑑・耳の一覧・マイ音声"},{id:"g-tool",name:"道具",sub:"記録の書き出し・音のテスト"}];
+const OPEN_GROUPS=new Set();
+// lists：復習の数を数える問題の ID の配列（null なら数を出さない）
+function group(i,lists,inner){
+  const g=HOME_GROUPS[i], d=lists?lists.reduce((n,l)=>n+dueCount(l),0):0;
+  return `<details class="grp" id="${g.id}"${OPEN_GROUPS.has(g.id)?" open":""}><summary><b>${esc(g.name)}</b><span>${esc(g.sub)}</span>${d?`<em>復習 ${d}</em>`:""}</summary>${inner}</details>`;
+}
+function groupBind(){
+  HOME_GROUPS.forEach(g=>{const el=$(g.id);if(el)el.ontoggle=()=>{if(el.open)OPEN_GROUPS.add(g.id);else OPEN_GROUPS.delete(g.id);};});
+}
 function home(){
   stopAll();
   const t=S.days[today()]||0, pct=Math.min(100,Math.round(t/GOAL*100));
@@ -334,22 +381,29 @@ function home(){
     ${weakHtml}
   </div>
   ${mockDue(S.mock,today())?`<button class="btn ghost" id="m-mock">週1ミニ模試（10分）<small>${soundOn()?"耳・Part 2・Part 3・4・Part 5・段取り":"音オフ：Part 5・段取りだけ"}。Part 別の正答率を見る</small></button>`:""}
-  <div class="modes">
+  <h2 class="grph">練習を選ぶ</h2>
+  ${group(0,[VID,CID],`<div class="modes">
     <button class="mode" id="m-v"><b>単語</b><span>例文付き。思い出してから答えを見て、3段階で自己評価</span><em>${chip(VID)}</em></button>
     <button class="mode" id="m-c"><b>コアイメージ</b><span>前置詞 → 基本動詞の順に、図の「核の意味」から使い方を見分ける問題</span><em>${chip(CID)}</em></button>
+  </div>`)}
+  ${group(1,[P5ID,P2ID,P2HID,LID,R7ID],`<div class="modes">
     <button class="mode" id="m-5"><b>Part 5 スピード</b><span>10ジャンル×100問。1問20秒以内。平均 ${avg} 秒（直近30問）</span><em>${chip(P5ID)}</em></button>
     <button class="mode" id="m-2"><b>Part 2 応答</b><span>音声を聞いて、自然な応答を3択から選ぶ</span><em>${chip(P2ID)}</em></button>
     <button class="mode" id="m-2h"><b>Part 2 型当て</b><span>${S.opt.mute?"音オフのため使えません（上で音をオンに）":"問いかけの最初の数語だけを聞いて、型（疑問詞・依頼・平叙文…）を当てる"}</span><em>${chip(P2HID)}</em></button>
     <button class="mode" id="m-l"><b>Part 3・4 短いセット</b><span>${S.opt.mute?"音オフのため使えません（上で音をオンに）":"設問を先に読む → 0.8倍で聞く → 3問。答えたあとに本文・和訳・言い換え"}</span><em>${chip(LID)}</em></button>
     <button class="mode" id="m-r"><b>読む前の段取り</b><span>Part 7 の前に：設問先読み・2つの文書の照合・言い換え。1問10〜30秒</span><em>${chip(R7ID)}</em></button>
+  </div>`)}
+  ${group(2,null,`<div class="modes">
     <button class="mode" id="m-z"><b>コアの図鑑</b><span>コアイメージの問題と同じグループ・同じ語。語ごとに図・使い方・その使い方の問題文</span></button>
     <button class="mode" id="m-s"><b>耳の基礎の一覧</b><span>聞き分ける音の組（${SDAYS.length}日分）。組をタップすると女性・男性の声で聞ける</span></button>
     <button class="mode" id="m-my"><b>マイ音声</b><span>手元の音声ファイルを取り込んで聞く（0.8倍・A-B くり返し）。この端末の中だけに置き、どこにも送らない</span></button>
-  </div>
-  <button class="btn ghost" id="m-b">記録の書き出し・読み込み</button>
-  <div class="row"><button class="btn ghost small" id="snd-test">音のテスト</button><span class="note offline" id="offline">オフライン用の音声：確認中…</span></div>
-  <p class="note">1回10問です。間違えた問題は10分後に、正解した問題は1→3→7→14→30日後に、もう一度出ます。記録はこの端末のブラウザの中だけに保存されます。${canSpeak?"":"<br>この環境では音声読み上げが使えません。"}</p>`;
-  setWidths();
+  </div>`)}
+  ${group(3,null,`<div class="modes">
+    <button class="btn ghost" id="m-b">記録の書き出し・読み込み</button>
+    <div class="row"><button class="btn ghost small" id="snd-test">音のテスト</button><span class="note offline" id="offline">オフライン用の音声：確認中…</span></div>
+  </div>`)}
+  <p class="note">1回10問です。間違えた問題は10分後に、正解した問題は1→3→7→14→30日後に、もう一度出ます。記録はこの端末のブラウザの中だけに保存されます。${canSpeak?"":"<br>この環境では音声読み上げが使えません。"}</p>${navHtml("home")}`;
+  setWidths(); groupBind(); navBind();
   $("today").onclick=()=>run("t"); $("lazy").onclick=()=>run("lazy"); $("m-s").onclick=()=>earList(); $("m-my").onclick=()=>myAudioScreen();
   $("mute").onclick=()=>{S.opt.mute=!S.opt.mute;save();home();};
   $("m-v").onclick=()=>run("v"); $("m-c").onclick=()=>coremenu(false); $("m-z").onclick=()=>coremenu(true);
@@ -391,8 +445,8 @@ function p5menu(){
     <div class="tag">ジャンルを選ぶ（右の数字は直近20問の正答率）</div>
     <div class="genres">${rows}</div>
   </div>
-  <p class="note">どのジャンルも、復習の時期が来た問題 → まだ解いていない問題 の順に出ます。選択肢の並びは毎回変わります。</p>`;
-  setWidths();
+  <p class="note">どのジャンルも、復習の時期が来た問題 → まだ解いていない問題 の順に出ます。選択肢の並びは毎回変わります。</p>${navHtml("home")}`;
+  setWidths(); navBind();
   $("quit").onclick=home;
   $("all").onclick=()=>run("p5"); $("p5x").onclick=()=>run("p5x");
   document.querySelectorAll(".genre").forEach(b=>b.onclick=()=>run("p5",P5GENRES[+b.dataset.g]));
@@ -436,8 +490,8 @@ function coremenu(z){
     <div class="tag">${z?"グループを選ぶと、コアイメージの問題と同じ語が同じ順に並びます":"上から順に進める。選ぶと10問（右の数字は正答率）"}</div>
     <div class="genres">${rows}</div>
   </div>
-  <p class="note">${z?"図鑑の使い方の一つひとつに、コアイメージの問題が対応しています。問題で間違えたら、図鑑のその使い方を見直せます。":"問題は2種類です。「この文の語は、どの使い方？」（核の意味から使い方を見分ける）と、「空欄に入る語は？」（まぎらわしい語と区別する）。どの問題も、図鑑の使い方のどれか一つに対応しています。"}</p>`;
-  setWidths();
+  <p class="note">${z?"図鑑の使い方の一つひとつに、コアイメージの問題が対応しています。問題で間違えたら、図鑑のその使い方を見直せます。":"問題は2種類です。「この文の語は、どの使い方？」（核の意味から使い方を見分ける）と、「空欄に入る語は？」（まぎらわしい語と区別する）。どの問題も、図鑑の使い方のどれか一つに対応しています。"}</p>${navHtml(z?"zukan":"home")}`;
+  setWidths(); navBind();
   $("quit").onclick=home;
   document.querySelectorAll("button.genre").forEach(b=>b.onclick=()=>z?coregroup(b.dataset.g):run("c",b.dataset.g));
 }
@@ -893,7 +947,8 @@ function coregroup(g){
     <div class="tag">コアイメージの問題と同じ語・同じ順。語を選ぶと、図・使い方と、使い方ごとの問題文が出ます</div>
     <div class="chips">${chips}</div>
   </div>
-  <p class="note">語の横の数字は、コアイメージの問題の直近の正答率です（8割未満は赤）。このグループは全${ids.length}問です。</p>`;
+  <p class="note">語の横の数字は、コアイメージの問題の直近の正答率です（8割未満は赤）。このグループは全${ids.length}問です。</p>${navHtml("zukan")}`;
+  navBind();
   $("back").onclick=()=>coremenu(true);
   document.querySelectorAll(".chipbtn").forEach(b=>b.onclick=()=>coreword(b.dataset.word));
 }
@@ -905,7 +960,8 @@ function coreword(w){
   <div class="top"><span class="tag">${esc(g)} · ${i+1} / ${words.length}</span><button class="btn ghost small" id="back">一覧へ</button></div>
   ${coreCard(w,-1,true)}
   <div class="row2">${speakBtn("sp","使い方を聞く")}<button class="btn small" id="drill">${esc(w)} の問題を解く（${n}問）</button></div>
-  <div class="row2">${i>0?`<button class="btn ghost small" id="prev">← ${esc(words[i-1])}</button>`:""}${i<words.length-1?`<button class="btn ghost small" id="nextw">${esc(words[i+1])} →</button>`:""}</div>`;
+  <div class="row2">${i>0?`<button class="btn ghost small" id="prev">← ${esc(words[i-1])}</button>`:""}${i<words.length-1?`<button class="btn ghost small" id="nextw">${esc(words[i+1])} →</button>`:""}</div>${totopHtml()}${navHtml("zukan")}`;
+  navBind(); totopBind();
   $("back").onclick=()=>coregroup(g);
   if($("sp"))$("sp").onclick=()=>say(CORE[w].uses.map(u=>u[0]),0.9);
   $("drill").onclick=()=>run("c","語:"+w);
@@ -1057,7 +1113,8 @@ function sQ(sess,id){
 function earList(){
   stopAll();
   let di=-1;
-  const groups=SBANK.map(st=>`<div class="panel"><div class="tag">${esc(st.st)}　${esc(st.name)}</div>${st.days.map(d=>{di++;const i=di;
+  const bar=`<nav class="stagebar" aria-label="段階へ移動">${SBANK.map((st,si)=>`<button class="chipbtn stj" id="sj-${si}"><b class="en">${esc(st.st)}</b><small>${esc(st.name)}</small></button>`).join("")}</nav>`;
+  const groups=SBANK.map((st,si)=>`<div class="panel stage" id="st-${si}"><div class="tag">${esc(st.st)}　${esc(st.name)}</div>${st.days.map(d=>{di++;const i=di;
     return `<div class="eday"><div class="ehead"><b>${i+1}. ${esc(d.g)}</b>${d.ok?"":'<span class="unconf">未確認</span>'}${d.link?'<span class="tag">音のつながり</span>':""}</div>
     <p class="note plain">${esc(d.tip)}</p>
     <div class="pairs">${d.pairs.map((p,k)=>`<button class="chipbtn en" id="p${i}-${k}">${esc(p[0])} ／ ${esc(p[1])}</button>`).join("")}</div>
@@ -1065,7 +1122,11 @@ function earList(){
   app.innerHTML=`
   <div class="top"><span class="tag">耳の基礎の一覧</span><button class="btn ghost small" id="quit">ホーム</button></div>
   <p class="note">「未確認」の日は、まだ iPhone で聞いて言い分けを確かめていない日です。一覧では聞けますが、今日の5分には出ません。${S.opt.mute?"<br>今は音オフなので鳴りません。":""}</p>
-  ${groups}`;
+  ${bar}
+  ${groups}${totopHtml()}${navHtml("ear")}`;
+  navBind(); totopBind();
+  SBANK.forEach((_,si)=>{$("sj-"+si).onclick=()=>jumpTo("st-"+si);});
+  spyStages(SBANK.length);
   $("quit").onclick=home;
   SDAYS.forEach((d,i)=>d.pairs.forEach((p,k)=>{$("p"+i+"-"+k).onclick=()=>earSay(pairSeq(p,"n"));}));
   window.scrollTo(0,0);
@@ -1096,7 +1157,8 @@ async function myAudioScreen(msg){
   </div>
   ${MY_LIST.length?`<ul class="mylist">${MY_LIST.map((m,i)=>`<li><span class="myname">${esc(m.name)}</span><span class="note">${esc(fmtBytes(m.size))}</span>
     <span class="row"><button class="btn small" id="my-play-${i}">聞く</button><button class="btn ghost small" id="my-del-${i}">消す</button></span></li>`).join("")}</ul>`
-    :`<p class="note plain">まだ取り込んだ音声はありません。</p>`}`;
+    :`<p class="note plain">まだ取り込んだ音声はありません。</p>`}${navHtml("my")}`;
+  navBind();
   $("quit").onclick=()=>home();
   const f=$("my-file");
   if(f)f.onchange=async()=>{
@@ -1132,7 +1194,8 @@ async function myPlayer(m){
     <p class="plain">聞きながら、くり返したい所の始まりで A、終わりで B を押すと、その間をくり返します。</p>
     <div class="row"><button class="btn small" id="my-a">ここを A</button><button class="btn small" id="my-b">ここを B</button><button class="btn ghost small" id="my-ab-clear">解除</button></div>
     <p class="note" id="my-ab">${esc(abText())}</p>
-  </div>`;
+  </div>${navHtml("my")}`;
+  navBind();
   const showAb=()=>{const e=$("my-ab");if(e)e.textContent=abText();};
   const setRate=r=>{rate=r;if(MY_EL)MY_EL.playbackRate=r;
     if($("my-r08"))$("my-r08").setAttribute("aria-pressed",r===0.8?"true":"false");
@@ -1165,7 +1228,8 @@ function backupScreen(msg){
     <p class="plain">書き出したファイルを選ぶと、今の記録と置き換えます（置き換える前に確認します）。形のおかしいファイルは読み込みません。</p>
     <label class="btn ghost filebtn">ファイルを選ぶ<input type="file" id="imp" accept=".json,application/json"></label>
     ${msg?`<div class="result ${msg.ok?"ok":"ng"}"><div>${esc(msg.text)}</div></div>`:""}
-  </div>`;
+  </div>${navHtml("home")}`;
+  navBind();
   $("quit").onclick=home;
   $("exp").onclick=()=>{
     const url=URL.createObjectURL(new Blob([backupText()],{type:"application/json"}));
@@ -1205,8 +1269,8 @@ function mockSummary(sess){
     <ul class="weak mockparts">${rows}</ul>
     <p class="note plain">${prev.length?"細い棒は前の回（左が古い）の正答率です。":""}8割未満の Part は、今日の5分の弱点で先に出します。次は7日後です。</p>
     <div class="row"><button class="btn ghost" id="home">ホーム</button></div>
-  </div>`;
-  setWidths();
+  </div>${navHtml("home")}`;
+  setWidths(); navBind();
   $("home").onclick=home;
 }
 function summary(sess){
@@ -1223,7 +1287,8 @@ function summary(sess){
     ${sess.mode==="lazy"?`<p class="plain">今日の分は記録しました。連続 ${streak()} 日。</p>`:""}
     ${sess.dropped?`<p class="plain">時間切れで捨てた ${sess.dropped} 問（記録していません）。本番でも、迷う問題は捨てて先へ進む練習です。</p>`:""}
     <div class="row">${again}<button class="btn ghost" id="home">ホーム</button></div>
-  </div>`;
+  </div>${navHtml("home")}`;
+  navBind();
   if($("again"))$("again").onclick=()=>run(sess.mode==="t"?"t2":sess.mode,sess.genre);
   $("home").onclick=home;
 }
