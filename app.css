@@ -160,6 +160,13 @@ mark{background:var(--accent-soft);color:inherit;padding:0 .2em;border-radius:4p
 .qm.ok{color:var(--ok)}
 .qm.ng{color:var(--ng)}
 .uses .exs li{border-top:none;padding:0;display:flex;grid-template-columns:none}
+/* コアの結果：手がかり・和訳。図鑑：例文の和訳（小さく）と、すべて正解の使い方の ✓ */
+.result .clue,.result .ja{margin:6px 0 0;font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+.result .clue b,.result .ja b{color:var(--muted);font-weight:700;margin-right:4px}
+.exs li>span{display:flex;flex-direction:column;min-width:0}
+.exs small.ja,.uses li .exs small.ja{grid-column:auto;color:var(--muted);font-size:.78rem;line-height:1.4;overflow-wrap:anywhere}
+.uses li.usedone>b{color:var(--ok)}
+.ck{font-style:normal;color:var(--ok);margin-right:4px}
 /* 音：鳴らせなかったときの知らせ（画面の下）と、オフライン用の保存状況 */
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:min(92vw,520px);background:var(--fg);color:var(--bg);border-radius:12px;padding:12px 16px;font-size:.88rem;z-index:10;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .row .offline{flex:1;align-self:center;margin:0}

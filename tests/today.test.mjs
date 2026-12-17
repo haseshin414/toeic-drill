@@ -32,3 +32,25 @@ test("今日は面倒：易しい復習が多ければ先頭から n 個・重�
   assert.deepEqual(planLazy({ easy: ["e0", "e1", "e2", "e3"], fallback: ["v0"], n: 3 }), ["e0", "e1", "e2"]);
   assert.deepEqual(planLazy({ easy: ["e0"], fallback: ["e0", "v1", "v2"], n: 3 }), ["e0", "v1", "v2"]);
 });
+
+// ---------- コアの未学習の並べ方（段の順＋×の使い方の別の文を先に） ----------
+const coreFreshOrder = o => a.get(`coreFreshOrder(${JSON.stringify(o)})`);
+const W = { "c:on:0": "on", "c:on:1": "on", "c:take:0": "take", "c:at:0": "at", "c:zz:0": "zz", "c:at:1": "at" };
+const U = { "c:on:0": 5, "c:on:1": 2, "c:take:0": 0, "c:at:0": 1, "c:zz:0": 0, "c:at:1": 1 };
+const STEPS = [["at", "on"], ["take"]];
+test("コア：段の順に並ぶ（段に無い語は最後・段の中は元の順）", () => {
+  const fresh = ["c:take:0", "c:zz:0", "c:on:0", "c:at:0", "c:on:1", "c:at:1"];
+  assert.deepEqual(coreFreshOrder({ fresh, word: W, use: U, steps: STEPS, misses: [] }),
+    ["c:on:0", "c:at:0", "c:on:1", "c:at:1", "c:take:0", "c:zz:0"]);
+});
+test("コア：×の使い方の別の文が先頭に来る（×が2つなら渡した順）", () => {
+  const fresh = ["c:take:0", "c:on:0", "c:at:0", "c:on:1", "c:at:1"];
+  const word = { ...W, "c:on:9": "on", "c:at:9": "at" }, use = { ...U, "c:on:9": 5, "c:at:9": 1 };
+  assert.deepEqual(coreFreshOrder({ fresh, word, use, steps: STEPS, misses: ["c:on:9", "c:at:9"] }),
+    ["c:on:0", "c:at:0", "c:at:1", "c:on:1", "c:take:0"]);
+});
+test("コア：別の文が残っていなければ段の順のまま", () => {
+  const fresh = ["c:take:0", "c:at:0"];
+  const word = { ...W, "c:on:9": "on" }, use = { ...U, "c:on:9": 6 };
+  assert.deepEqual(coreFreshOrder({ fresh, word, use, steps: STEPS, misses: ["c:on:9"] }), ["c:at:0", "c:take:0"]);
+});

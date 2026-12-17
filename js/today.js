@@ -21,6 +21,18 @@ function planToday({due,weak,fresh,n,minFresh,weakShare}){
   return out;
 }
 
+// コアの未学習の並べ方。fresh はコアの未学習の ID（元の順）。word・use は ID → 語・使い方の番号
+// 1) 学ぶ段の順（steps の何番目の段の語か。どの段にも無い語は最後）。同じ段の中は元の順のまま
+// 2) misses（今「×」の問題。復習の時期が早い順）と同じ語・同じ使い方の、まだ解いていない別の文を先頭に回す
+function coreFreshOrder({fresh,word,use,steps,misses}){
+  const stepOf={}; steps.forEach((s,i)=>s.forEach(w=>{stepOf[w]=i;}));
+  const st=id=>word[id] in stepOf?stepOf[word[id]]:steps.length;
+  const sorted=fresh.map((id,i)=>[id,i]).sort((x,y)=>st(x[0])-st(y[0])||x[1]-y[1]).map(x=>x[0]);
+  const first=[], seen=new Set();
+  misses.forEach(m=>sorted.forEach(id=>{if(!seen.has(id)&&word[id]===word[m]&&use[id]===use[m]){seen.add(id);first.push(id);}}));
+  return [...first,...sorted.filter(id=>!seen.has(id))];
+}
+
 // 今日は面倒：易しい復習（easy）を先に n 個。足りなければ fallback で埋める
 function planLazy({easy,fallback,n}){
   const out=[], seen=new Set();

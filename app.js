@@ -128,6 +128,13 @@ const FRESH_ORDER=["v","c","p5","p2","r7","l","p2h"];
 const setOf=id=>id.split(":").slice(0,3).join(":");
 const setIds=id=>LID.filter(x=>setOf(x)===setOf(id));
 const repOf=id=>kind(id)==="l"?setOf(id)+":0":id;
+// コアの未学習：学ぶ段の順（CORE_STEPS）に並べ、今「×」の使い方の別の文を先に（決まりは js/today.js）
+function coreFresh(fresh){
+  const word={}, use={};
+  CID.forEach(id=>{word[id]=CQMAP[id].w; use[id]=useOf(CQMAP[id]);});
+  const misses=CID.filter(id=>S.srs[id]&&S.srs[id].b===0).sort((a,b)=>S.srs[a].d-S.srs[b].d);
+  return coreFreshOrder({fresh,word,use,steps:CORE_STEPS,misses});
+}
 function todayIds(lazy,n){
   const now=Date.now();
   n=n||TODAY_MIX.n;
@@ -145,7 +152,7 @@ function todayIds(lazy,n){
   const weak=dedupe(weakOrder().filter(id=>cs.has(id)));
   // 未学習：Part 3・4 は「セットのどの設問も解いていない」セットの代表だけ
   const isFresh=id=>kind(id)==="l"?L34MAP[id].qi===0&&setIds(id).every(x=>!S.srs[x]):!S.srs[id];
-  const lists=FRESH_ORDER.map(k=>{const l=cand.filter(id=>kind(id)===k&&isFresh(id));return k==="p5"?shuffle(l):l;});
+  const lists=FRESH_ORDER.map(k=>{const l=cand.filter(id=>kind(id)===k&&isFresh(id));return k==="p5"?shuffle(l):k==="c"?coreFresh(l):l;});
   const fresh=[];
   for(let i=0;lists.some(l=>i<l.length);i++)lists.forEach(l=>{if(i<l.length)fresh.push(l[i]);});
   const plan=planToday({due,weak,fresh,n,minFresh:TODAY_MIX.minFresh,weakShare:TODAY_MIX.weakShare});
@@ -189,6 +196,18 @@ const DG={
  hold: REC(105,40,30,30,"d-acc")+`<path d="M96,32 Q78,55 96,78" class="d-hand"/><path d="M144,32 Q162,55 144,78" class="d-hand"/>`+T(120,104,"しっかりつかむ（一時的に）"),
  run:  ARW("M85,38 A45,24 0 1 1 78,70","")+CIR(120,54,6,"d-acc")+T(120,108,"止まらず動き続ける"),
  save: CIR(73,55,30,"d-zone")+REC(58,40,30,30,"d-acc")+ARW("M108,55 L200,55","d-dash")+LIN(150,34,150,76,"d-hl")+T(190,32,"lose（失う）")+T(120,108,"失われる方へ行かせない"),
+ look: ME(44,56)+ARW("M64,56 L178,56","d-dash")+CIR(196,56,12,"d-acc")+T(196,90,"向けた先")+T(120,112,"目を向ける"),
+ turn: ARW("M40,90 L120,90")+ARW("M120,90 Q160,90 160,30")+CIR(120,90,5,"d-acc")+T(190,104,"向きを変える"),
+ set:  LIN(40,92,200,92,"d-line")+REC(60,62,24,24,"d-soft")+REC(108,62,24,24,"d-acc")+REC(156,62,24,24,"d-soft")+ARW("M120,14 L120,54")+T(120,112,"決まった位置にきちんと置く"),
+ pick: [[50,70],[80,82],[110,72],[150,84],[180,70]].map(p=>CIR(p[0],p[1],7,"d-me")).join("")+CIR(110,30,8,"d-acc")+ARW("M110,64 L110,42")+T(120,112,"たくさんの中からつまみ取る"),
+ call: ME(44,56)+ARW("M66,48 Q120,20 174,48","d-dash")+ARW("M66,64 Q120,92 174,64","d-dash")+CIR(196,56,14,"d-acc")+T(196,92,"相手")+T(120,112,"声を届ける"),
+ leave:REC(30,36,70,44,"d-box")+REC(52,64,18,16,"d-acc")+T(64,100,"残す")+ME(120,58)+ARW("M140,58 L214,58")+T(178,100,"離れる"),
+ do:   REC(40,40,50,34,"d-soft")+T(65,62,"作業")+ARW("M98,57 L150,57")+REC(160,40,50,34,"d-acc")+T(185,62,"済み")+T(120,108,"決まった作業をこなす"),
+ work: CIR(80,56,24,"d-zone")+CIR(80,56,8,"d-acc")+ARW("M110,56 L176,56")+REC(184,42,28,28,"d-acc")+T(120,108,"力を使って役目を果たす"),
+ fill: `<path d="M90,24 L90,92 L150,92 L150,24" class="d-box"/>`+REC(92,40,56,50,"d-acc")+ARW("M120,6 L120,30","d-thin")+T(196,60,"いっぱいに"),
+ carry:ME(60,52)+REC(78,30,26,26,"d-acc")+ARW("M110,80 L210,80")+T(160,104,"支えたまま運ぶ"),
+ pay:  ME(44,52)+ME(196,52,"相手")+CIR(120,40,10,"d-acc")+ARW("M66,46 L172,46")+ARW("M172,70 L66,70","d-dash")+T(120,94,"お金を渡す（つり合う）"),
+ show: ME(196,56,"相手")+REC(96,36,40,40,"d-acc")+ARW("M40,56 L88,56")+ARW("M144,56 L172,56","d-dash")+T(110,104,"相手に見えるように出す"),
  on:   LIN(30,82,210,82,"d-line")+REC(100,52,40,30,"d-acc")+LIN(100,82,140,82,"d-hl")+T(120,106,"面に接している"),
  in:   REC(60,16,120,76,"d-box")+REC(106,46,28,26,"d-acc")+T(120,110,"枠（範囲）の中"),
  at:   LIN(24,72,216,72,"d-line")+ARW("M120,20 L120,58")+CIR(120,72,7,"d-acc")+T(120,98,"一点"),
@@ -224,14 +243,34 @@ const DG={
  beyond:`<path d="M70,92 Q120,24 170,92" class="d-box"/>`+CIR(34,82,10,"d-me")+CIR(206,82,8,"d-acc")+ARW("M46,72 Q120,-12 196,72","d-dash")+T(120,112,"越えたさらに向こう"),
  behind:REC(150,40,30,30,"d-acc")+REC(110,24,56,64,"d-soft")+ME(44,50)+T(180,104,"陰（後ろ）"),
  before:TL()+LIN(150,50,150,90,"d-hl")+T(150,40,"基準")+CIR(90,70,7,"d-acc")+T(90,98,"手前（前）"),
- after:TL()+LIN(100,50,100,90,"d-hl")+T(100,40,"基準")+CIR(170,70,7,"d-acc")+T(170,98,"あと")
+ after:TL()+LIN(100,50,100,90,"d-hl")+T(100,40,"基準")+CIR(170,70,7,"d-acc")+T(170,98,"あと"),
+ back: CIR(50,62,14,"d-acc")+T(50,98,"元の所")+ARW("M66,52 Q130,14 196,52","d-dash")+ARW("M196,72 Q130,104 70,72")+T(172,112,"戻る"),
+ away: ME(46,58,"ここ")+ARW("M70,58 L196,58")+CIR(212,58,6,"d-acc")+T(140,98,"離れて遠くへ")
 };
 // 時間の使い分けの図（まぎらわしい語どうしを並べて見せる）
 const X_IN=["in ten minutes ＝ 10分後",TL()+CIR(40,70,5,"d-me")+T(34,104,"今")+REC(40,54,140,32,"d-soft")+T(110,46,"10分という枠")+ARW("M180,18 L180,58")+CIR(180,70,7,"d-acc")+T(186,104,"ここ＝10分後")];
 const X_WITHIN=["within ten minutes ＝ 10分以内",TL()+CIR(40,70,5,"d-me")+T(34,104,"今")+REC(40,54,140,32,"d-soft")+T(110,46,"10分という枠")+CIR(80,70,5,"d-acc")+CIR(120,70,5,"d-acc")+CIR(160,70,5,"d-acc")+T(120,104,"枠の中ならいつでも")];
 const X_BY=["by Friday ＝ 金曜までに（1回終わればいい）",TL()+LIN(170,46,170,92,"d-hl")+T(170,38,"金曜（締め切り）")+CIR(100,70,7,"d-acc")+T(96,98,"この前のどこかで1回")];
 const X_UNTIL=["until Friday ＝ 金曜までずっと（続く）",TL()+REC(30,62,140,16,"d-acc")+LIN(170,46,170,92,"d-hl")+T(170,38,"金曜")+T(100,100,"そこまでずっと続く")];
-const DGX={in:[X_IN,X_WITHIN],within:[X_WITHIN,X_IN],by:[X_BY,X_UNTIL],until:[X_UNTIL,X_BY]};
+// 長さ（for）・出来事の名前（during）・始まりの時点（since）
+const X_FOR=["for two hours ＝ 長さ（どれだけ続くか）",TL()+REC(40,58,140,24,"d-soft")+LIN(40,48,40,92,"d-hl")+LIN(180,48,180,92,"d-hl")+T(110,40,"2時間という長さ")+T(110,108,"後ろは長さ（two hours）")];
+const X_DURING=["during the meeting ＝ 出来事・期間の名前",TL()+REC(60,50,120,40,"d-acc")+T(120,40,"会議という出来事")+CIR(100,70,5,"d-me")+T(120,108,"後ろは名前（the meeting）")];
+const X_SINCE=["since 2020 ＝ 始まりの時点から今まで",TL()+CIR(50,70,7,"d-acc")+T(50,96,"2020")+ARW("M60,70 L188,70")+LIN(198,50,198,90,"d-line")+T(198,104,"今")+T(120,36,"後ろは始まりの時点（2020）")];
+// 2つ（between）・たくさん（among）
+const X_BETWEEN=["between ＝ はっきり分かれた2つの間",REC(36,40,36,36,"d-box")+REC(168,40,36,36,"d-box")+CIR(120,58,9,"d-acc")+T(54,96,"A")+T(186,96,"B")+T(120,114,"between A and B")];
+const X_AMONG=["among ＝ 3つ以上のかたまりの中",CIR(120,58,8,"d-acc")+[[84,34],[156,34],[72,68],[168,70],[120,22],[98,92],[142,92]].map(p=>CIR(p[0],p[1],7,"d-me")).join("")+T(120,116,"among the members")];
+// 真上を越える・覆う（over）と、基準より上（above）
+const X_OVER=["over ＝ 真上を覆う・越える",REC(96,70,48,26,"d-acc")+ARW("M40,96 Q120,-6 200,96")+T(120,114,"上を弧を描いて越える・覆う")];
+const X_ABOVE=["above ＝ 基準の線より上（覆わない）",LIN(30,82,210,82,"d-line")+T(206,98,"基準")+REC(104,26,32,26,"d-acc")+ARW("M120,78 L120,58","d-thin")+T(120,114,"線より上にあるだけ（離れてよい）")];
+// 話の中心へ近づく（come・bring）と、中心から離れる（go・take）
+const X_COME=["come ＝ 話の中心へ近づく",ARW("M30,55 L158,55")+CIR(186,55,16,"d-acc")+T(186,92,"話の中心")+T(94,36,"こちらへ来る")];
+const X_GO=["go ＝ 話の中心から離れる",CIR(54,55,16,"d-acc")+T(54,92,"話の中心")+ARW("M78,55 L210,55")+T(146,36,"向こうへ行く")];
+const X_BRING=["bring ＝ 中心へ持ってくる",REC(70,32,20,20,"d-acc")+ARW("M30,62 L158,62")+CIR(186,62,16,"d-me")+T(186,98,"中心（こちら）")+T(94,100,"物と一緒に近づく")];
+const X_TAKE=["take ＝ 中心から持っていく",CIR(54,62,16,"d-me")+T(54,98,"中心（ここ）")+REC(130,32,20,20,"d-acc")+ARW("M78,62 L210,62")+T(150,100,"物と一緒に離れる")];
+const DGX={in:[X_IN,X_WITHIN],within:[X_WITHIN,X_IN],by:[X_BY,X_UNTIL],until:[X_UNTIL,X_BY],
+  for:[X_FOR,X_DURING,X_SINCE],during:[X_DURING,X_FOR],since:[X_SINCE,X_FOR],
+  between:[X_BETWEEN,X_AMONG],among:[X_AMONG,X_BETWEEN],over:[X_OVER,X_ABOVE],above:[X_ABOVE,X_OVER],
+  come:[X_COME,X_GO],go:[X_GO,X_COME],bring:[X_BRING,X_TAKE],take:[X_TAKE,X_BRING]};
 function diagram(inner){
   return `<svg viewBox="0 0 240 120" class="dg" role="img" aria-label="コアイメージの図"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-af"/></marker></defs>${inner||""}</svg>`;
 }
@@ -362,6 +401,18 @@ function p5menu(){
 // ---------- コアイメージのグループ選び ----------
 // 学ぶ順番：前置詞 → 基本動詞（中学）→ 高校レベル → ビジネス。まだ無いグループは「これから」と出す
 const CORE_PLAN=["前置詞","基本動詞（中学）","動詞（高校・共通テスト）","動詞（高校・地方国立）","動詞（高校・旧帝大）","ビジネスの動詞（TOEIC）"];
+// 今日の5分で新しいコアの問題に出会う順（語の段）。前置詞を全部終えてからではなく、前置詞の段の間に動詞の段を挟む
+// （ユーザーの決定。設計書 U-4）。語を足したら、どれかの段に入れる（テストが確かめる）
+const CORE_STEPS=[
+ ["at","on","in","by","until","for","during","since","within"],                     // 時間と場所の基本
+ ["take","get","make","have","give","come","go","bring","put","keep","hold","run","save"], // 基本動詞（中学）
+ ["to","from","toward","with","of","about","into","out","off","up","down"],         // 向き・つながり・句動詞の部品
+ ["look","turn","set","pick"],                                                    // 基本動詞の続き（句動詞の土台）1
+ ["over","under","above","below","through","throughout","across","along","around"], // 位置・通り道
+ ["call","leave","do","work"],                                                    // 基本動詞の続き 2
+ ["between","among","against","beyond","behind","before","after","back","away"],   // 残りの前置詞と部品
+ ["fill","carry","pay","show"]                                                    // 基本動詞の続き 3
+];
 // z＝true なら図鑑として開く（同じグループ・同じ並び）
 function coremenu(z){
   stopAll();
@@ -761,11 +812,16 @@ function coreCard(w,hi,ex){
   const c=CORE[w], x=DGX[w]||[];
   const qs=ex?CID.filter(id=>CQMAP[id].w===w):[];
   const mark=id=>{const s=S.srs[id];return !s?'<i class="qm">・</i>':s.b>0?'<i class="qm ok">○</i>':'<i class="qm ng">×</i>'};
-  const exs=k=>{const l=qs.filter(id=>useOf(CQMAP[id])===k);return l.length?`<ul class="exs">${l.map(id=>`<li>${mark(id)}<span class="en">${exampleHtml(CQMAP[id])}</span></li>`).join("")}</ul>`:""};
+  // 例文の下に和訳を小さく出す（j がある問題だけ）
+  const exs=k=>{const l=qs.filter(id=>useOf(CQMAP[id])===k);return l.length?`<ul class="exs">${l.map(id=>`<li>${mark(id)}<span><span class="en">${exampleHtml(CQMAP[id])}</span>${CQMAP[id].j?`<small class="ja">${esc(CQMAP[id].j)}</small>`:""}</span></li>`).join("")}</ul>`:""};
+  // その使い方の問題がすべて○（正解して復習待ち）なら ✓
+  const allOk=k=>{const l=qs.filter(id=>useOf(CQMAP[id])===k);return l.length>0&&l.every(id=>S.srs[id]&&S.srs[id].b>0)};
+  const row=(u,k)=>{const ck=ex&&allOk(k), cl=[k===hi?"hi":"",ck?"usedone":""].filter(Boolean).join(" ");
+    return `<li${cl?` class="${cl}"`:""}><b class="en">${ck?'<i class="ck" aria-label="この使い方の問題はすべて正解">✓</i>':""}${esc(u[0])}</b><span>${esc(u[1])}</span><small>→ ${esc(u[2])}</small>${ex?exs(k):""}</li>`};
   return `<div class="card">
     <div class="corehead"><b class="en big">${esc(w)}</b><span class="corecore">${esc(c.core)}</span></div>
     ${diagram(DG[w])}
-    <ul class="uses">${c.uses.map((u,k)=>`<li${k===hi?' class="hi"':""}><b class="en">${esc(u[0])}</b><span>${esc(u[1])}</span><small>→ ${esc(u[2])}</small>${ex?exs(k):""}</li>`).join("")}</ul>
+    <ul class="uses">${c.uses.map(row).join("")}</ul>
     ${x.map(d=>`<div class="dgx"><div class="tag">${esc(d[0])}</div>${diagram(d[1])}</div>`).join("")}
     ${c.vs?`<div class="vs"><div class="tag">まぎらわしい語</div><ul>${c.vs.map(v=>`<li><b class="en">${esc(w)} と ${esc(v[0])}</b><span>${esc(v[1])}</span></li>`).join("")}</ul></div>`:""}
   </div>`;
@@ -777,6 +833,7 @@ function vsNote(a,b){
   const v=f(a,b)||f(b,a);
   return v?`<div class="vsnote"><b class="en">${esc(a)} と ${esc(b)}</b>：${esc(v[1])}</div>`:"";
 }
+let CCUR=null; // 今のコアの問題（テストで使う）
 function coreQ(sess,id){
   const q=CQMAP[id], c=CORE[q.w], blank=!!q.c;
   let sentence, opts, correct, uses=[];
@@ -805,13 +862,18 @@ function coreQ(sess,id){
   if($("sp"))$("sp").onclick=()=>say(full,0.9);
   const done=sel=>{
     const ok=sel===correct; markChoices(sel,correct);
-    const msg=blank
-      ?`正解は <b class="en">${esc(ans)}</b>。この ${esc(q.w)} は「${esc(c.uses[q.u][1])}」。コアの「${esc(c.core)}」から：${esc(c.uses[q.u][2])}。`+(sel>=0&&!ok?vsNote(opts[sel],ans):"")
-      :`この ${esc(q.w)} は「${esc(c.uses[q.a][1])}」。コアの「${esc(c.core)}」から：${esc(c.uses[q.a][2])}。`;
+    // 上から：正解 → 手がかり（e）→ 和訳（j）→ まぎらわしい語との違い（このあとに図鑑のカード）
+    const msg=(blank
+      ?`正解は <b class="en">${esc(ans)}</b>。この ${esc(q.w)} は「${esc(c.uses[q.u][1])}」。コアの「${esc(c.core)}」から：${esc(c.uses[q.u][2])}。`
+      :`正解は「${esc(c.uses[q.a][1])}」。この ${esc(q.w)} は、コアの「${esc(c.core)}」から：${esc(c.uses[q.a][2])}。`)
+      +(q.e?`<p class="clue"><b>手がかり</b> ${esc(q.e)}</p>`:"")
+      +(q.j?`<p class="ja"><b>和訳：</b>${esc(q.j)}</p>`:"")
+      +(blank&&sel>=0&&!ok?vsNote(opts[sel],ans):"");
     finish(sess,id,ok,`<b>${esc(q.w)}</b>（${esc(c.core)}）　${esc(full)}`,
       `<div class="result ${ok?"ok":"ng"}"><div class="h">${ok?"正解":sel<0?"わからない":"不正解"}</div><div>${msg}</div></div>
        ${coreCard(q.w,useOf(q))}<p class="note plain">図鑑の ${esc(q.w)} の「${esc(c.uses[useOf(q)][1])}」に、この問題が載っています。</p>`);
   };
+  CCUR={a:correct,opts,done};
   document.querySelectorAll(".ch").forEach(b=>b.onclick=()=>done(+b.dataset.k));
   $("skip").onclick=()=>done(-1);
 }
